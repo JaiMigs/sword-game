@@ -1,7 +1,7 @@
 # Project Bladebound — Development Roadmap
 
 > **Current Phase:** Milestone 1 — Staged Combat Prototype  
-> **Active Stage:** **Stage 3 — Basic Sword Combat & Training Dummy** *(Ready for Approval)*  
+> **Active Stage:** **Stage 4 — First Enemy AI** *(Ready for Approval)*  
 > **Rule:** Never mark a stage `[x] Complete` until all tests and verification checks pass in Godot 4.8.
 
 ---
@@ -26,13 +26,13 @@
 - [x] Step 2.2 — Smooth `Camera2D` following (`PlayerCamera` synced to Physics process, staying strictly centered on the player with no cursor look-ahead).
 - [x] Step 2.3 — 360-degree mouse cursor aiming indicator (independent of movement direction).
 
-### Stage 3 — Basic Sword Combat & Training Dummy *(Next Up — Planning)*
-- [ ] Introduce `EventBus` autoload with Stage 3 signals (`sword_swung`, `hit_landed`).
-- [ ] Reusable `Hitbox` (`player_hitbox` → `enemy_hurtbox`) and `Hurtbox` components.
-- [ ] Balanced Sword (*Iron Longsword*) 3-hit directional combo with slash animation and input buffer.
-- [ ] Stationary **Training Dummy** (`enemy_hurtbox`) with health, knockback, hit flash, and 40–80ms hitstop.
+### Stage 3 — Basic Sword Combat & Training Dummy *(Verified & Complete)*
+- [x] Step 3.1 — Single directional sword swing (`attack` / `LMB`) with `AnimationPlayer`-driven slash arc aimed toward cursor.
+- [x] Step 3.2 — Reusable `Hitbox` (`Layer 4: player_hitbox` → `Layer 7: enemy_hurtbox`) & `Hurtbox` components plus stationary **Training Dummy** with health and knockback.
+- [x] Step 3.3 — Balanced Sword (*Iron Longsword*) 3-hit directional combo, timeout-based combo reset (no pause system), and input buffering.
+- [x] Step 3.4 — Minimal Stage 3 `EventBus` autoload (`sword_swung`, `hit_landed`) and combat feedback (hit flash, carefully resumable hitstop starting in 40–70ms test range, impact sparks).
 
-### Stage 4 — First Enemy AI *(Not Started)*
+### Stage 4 — First Enemy AI *(Next Up — Planning)*
 - [ ] *Forest Stalker* (Skirmisher) enemy with detection, chase, telegraphed 2-hit lunge, recovery window, HP, and death.
 - [ ] Clear visual telegraph + audio cue so attacks are readable and fair.
 

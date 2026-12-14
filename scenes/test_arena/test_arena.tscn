@@ -1,7 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="1_player_scene"]
 [ext_resource type="PackedScene" path="res://scenes/camera/player_camera.tscn" id="2_player_camera_scene"]
+[ext_resource type="PackedScene" path="res://entities/dummy/training_dummy.tscn" id="3_training_dummy_scene"]
+[ext_resource type="PackedScene" path="res://combat/feedback/combat_feedback.tscn" id="4_combat_feedback_scene"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(896, 16)
@@ -104,8 +106,13 @@ position = Vector2(0, 72)
 [node name="Player" parent="." instance=ExtResource("1_player_scene")]
 position = Vector2(0, 72)
 
+[node name="TrainingDummy" parent="." instance=ExtResource("3_training_dummy_scene")]
+position = Vector2(0, -32)
+
 [node name="PlayerCamera" parent="." instance=ExtResource("2_player_camera_scene")]
 limit_left = -480
 limit_top = -288
 limit_right = 480
 limit_bottom = 288
+
+[node name="CombatFeedback" parent="." instance=ExtResource("4_combat_feedback_scene")]

@@ -4,6 +4,25 @@ All notable project setup, design, implementation, and verified test changes are
 
 ---
 
+## [0.3.0] — Stage 3: Basic Sword Combat & Training Dummy (Verified)
+
+### Added
+- `combat/components/hitbox.gd` and `combat/components/hurtbox.gd`: reusable `Area2D` combat components (`class_name Hitbox` / `Hurtbox`) using locked Layer 4 (`player_hitbox`) → Layer 7 (`enemy_hurtbox`) masks with single-hit-per-swing deduplication.
+- `entities/dummy/training_dummy.tscn` and `entities/dummy/training_dummy.gd`: stationary `CharacterBody2D` practice target (Layer 3 `enemies` / Mask 1 `world`) with `Hurtbox` (Layer 7), `100 HP`, knockback recoil, in-world `Polygon2D` health bar, `0.08s` white hit flash, console HP logs, and auto-reset at `0 HP`.
+- `combat/event_bus.gd` (registered as `EventBus` Autoload in `project.godot`): minimal Stage 3 signal relay exposing only `sword_swung` and `hit_landed`.
+- `combat/feedback/combat_feedback.tscn`, `combat/feedback/combat_feedback.gd`, `combat/feedback/hit_sparks.tscn`, and `combat/feedback/hit_sparks.gd`: decoupled `EventBus.hit_landed` listener providing monotonic wall-clock (`Time.get_ticks_usec()`) resumable hitstop (`Engine.time_scale = 0.05`, `40ms` normal / `70ms` finisher initial test values, `_exit_tree()` failsafe) and self-freeing cyan/gold `CPUParticles2D` hit sparks.
+
+### Changed
+- `entities/player/player.tscn` and `entities/player/player.gd`: added separated `Visuals/SlashPivot` (`SlashArc` + `BladePivot/SwordBlade`), `AttackPivot/SwordHitbox` (`CapsuleShape2D`), and `AttackAnimationPlayer` (`RESET`, `sword_swing_1`, `sword_swing_2`, `sword_swing_3`); implemented Balanced Sword 3-hit directional combo (`15` → `18` → `28` damage, `150` → `165` → `250` knockback), `0.16s` input buffering, `0.65s` timeout-based combo reset, mid-combo re-aiming, `cancel_attack()`, and `EventBus` signal emissions.
+- `scenes/test_arena/test_arena.tscn`: instanced `TrainingDummy` at `(0, -32)` and `CombatFeedback`.
+- `project.godot`: registered `EventBus="*res://combat/event_bus.gd"` under `[autoload]`.
+
+### Verified
+- All Godot 4.8 headless real-physics assertions passed across Steps 3.1–3.4 with `0 errors` and `0 warnings` (hit deduplication, wall safety, buffered combo chaining, timeout reset, `cancel_attack()`, hit flash color restoration, spark spawning, and hitstop automatic + `_exit_tree()` recovery).
+- Manual playtesting in Godot 4.8 (`Godot_v4.8-stable_win64_console.exe`) passed across all 4 Stage 3 steps.
+
+---
+
 ## [0.2.0] — Stage 2: Player Movement & Camera (Verified)
 
 ### Added
