@@ -1,0 +1,72 @@
+# Project Bladebound — Development Roadmap
+
+> **Current Phase:** Milestone 1 — Staged Combat Prototype  
+> **Active Stage:** **Stage 3 — Basic Sword Combat & Training Dummy** *(Ready for Approval)*  
+> **Rule:** Never mark a stage `[x] Complete` until all tests and verification checks pass in Godot 4.8.
+
+---
+
+## Milestone 1 — Staged Combat Prototype (Stages 1–8)
+
+### Stage 1 — Project Foundation *(Verified & Complete)*
+**Objective:** Install Godot 4.8 Standard Edition, configure `.gitignore` and `project.godot` (pixel-art integer scaling, 13 Input Map actions, 8 named 2D Physics Layers), initialize the 4 living project docs, and verify a runnable Test Arena with separated visuals and physics.
+
+**Completion Criteria (Verify Inside Godot 4.8 & Git Before Marking Complete):**
+- [x] Godot Engine 4.8 Standard opens the project with **0 errors and 0 warnings** in Output/Debugger.
+- [x] Pressing **F5 (Run Project)** launches a `1280×720` window displaying `scenes/test_arena/test_arena.tscn` with crisp, sharp `640×360` integer-scaled pixel rendering (`viewport` / `keep` / `integer` / `Nearest`).
+- [x] `scenes/test_arena/test_arena.tscn` contains only Stage 1 elements: `Polygon2D` visuals (`Visuals`) separated from Layer 1 `world` physics (`Collisions`), `PlayerSpawn` (`Marker2D`), and `ArenaCamera` (`Camera2D`)—no player or movement yet.
+- [x] **Project Settings → Input Map** lists all **13 confirmed actions** (`move_up`, `move_down`, `move_left`, `move_right`, `attack`, `parry`, `dodge`, `ability_1`, `ability_2`, `ability_3`, `ability_4`, `interact`, `pause`).
+- [x] **Project Settings → Layer Names → 2D Physics** lists all **8 named layers** (`world`, `player`, `enemies`, `player_hitbox`, `enemy_hitbox`, `player_hurtbox`, `enemy_hurtbox`, `interactables`).
+- [x] Git check confirms `.godot/` and temporary files are ignored, all intended Stage 1 files exist, and no unintended files are staged or committed.
+
+---
+
+### Stage 2 — Player Movement & Camera *(Verified & Complete)*
+- [x] Step 2.1 — Expanded `TestArena` (`896×512`) & 8-Directional Player Movement (`WASD`, normalized diagonal speed, smooth Layer 1 `world` wall/pillar collision, `"players"` group).
+- [x] Step 2.2 — Smooth `Camera2D` following (`PlayerCamera` synced to Physics process, staying strictly centered on the player with no cursor look-ahead).
+- [x] Step 2.3 — 360-degree mouse cursor aiming indicator (independent of movement direction).
+
+### Stage 3 — Basic Sword Combat & Training Dummy *(Next Up — Planning)*
+- [ ] Introduce `EventBus` autoload with Stage 3 signals (`sword_swung`, `hit_landed`).
+- [ ] Reusable `Hitbox` (`player_hitbox` → `enemy_hurtbox`) and `Hurtbox` components.
+- [ ] Balanced Sword (*Iron Longsword*) 3-hit directional combo with slash animation and input buffer.
+- [ ] Stationary **Training Dummy** (`enemy_hurtbox`) with health, knockback, hit flash, and 40–80ms hitstop.
+
+### Stage 4 — First Enemy AI *(Not Started)*
+- [ ] *Forest Stalker* (Skirmisher) enemy with detection, chase, telegraphed 2-hit lunge, recovery window, HP, and death.
+- [ ] Clear visual telegraph + audio cue so attacks are readable and fair.
+
+### Stage 5 — Defensive Combat *(Not Started)*
+- [ ] Directional Dash (`dodge` / `Space`) with *i-frames*, cooldown, and **Dodge-Counter** window.
+- [ ] **Perfect Parry** (`parry` / `RMB`) ~200ms timing window + whiff recovery penalty.
+- [ ] Stage 5 combat signals (`perfect_parry_triggered`, `dodge_counter_triggered`, `flow_window_changed`) firing combat rewards and ready for Stage 6 Energy hookup.
+
+### Stage 6 — Spirit Energy, Break & First Ability *(Not Started)*
+- [ ] **Spirit Energy gauge (`0–100`)** wired cleanly to Stage 3/5 attack, Parry, and Dodge-Counter signals.
+- [ ] Enemy **Stagger/Break meter** triggering **BROKEN** stun (~2.5–3s) at 100%.
+- [ ] First active ability (*Shadow Dash*, `ability_1` / `Q`) with energy cost, cooldown, **Marked** setup, and Dodge-Counter echo.
+- [ ] Minimal combat HUD (HP, Spirit Energy, Slot 1 cooldown, Enemy HP & Break bar).
+
+### Stage 7A — Weapon System & Greatsword *(Not Started)*
+- [ ] Data-driven `WeaponData` Godot `Resource` definitions (`balanced_sword.tres`, `greatsword.tres`).
+- [ ] **Greatsword** (*Stonebreaker Claymore*) with slower heavy wide arcs, longer reach, strong knockback, and high Break damage.
+- [ ] Prototype sword swap test toggle so both archetypes can be compared side-by-side.
+
+### Stage 7B — Full Ability Kit, Combos & Enemy Variety *(Not Started)*
+- [ ] Remaining 3 active abilities: *Shatter Cleave* (`E`), *Phantom Thrust* (`R`), *Tempest Arc* (`Shift`).
+- [ ] Full **Setup → Payoff** (*Marked*, *Armor Crack*, *Broken*) and **Flow Window** synergies + 4-slot HUD.
+- [ ] *Moss Sentinel* (Heavy Bruiser) and *Ruin Wisp* (Ranged Caster with parriable bolts).
+
+### Stage 8 — First Boss Encounter & Checkpoints *(Not Started)*
+- [ ] 2-phase **Prototype Boss** with distinct patterns, Break bar, and a telegraphed **Climax Attack**.
+- [ ] Boss Arena & **Forgiving Shrine** checkpoint (respawns keeping 100% of EXP/loot/gear while resetting encounters).
+- [ ] Full Milestone 1 end-to-end playtest and balance pass.
+
+---
+
+## Future Milestones (High-Level)
+
+- **Milestone 2 — Core RPG Loop:** EXP & leveling, 3 assignable core stats (`VIT`, `MGT`, `SPR`), Skill Points & compact 3-branch Skill Tree, lean Equipment/Inventory UI (`Sword + Armor + 3 Charms`), Blacksmith `+1..+5` upgrades, Save/Load system.
+- **Milestone 3 — Central Hub & First Complete Biome:** *Aetherhaven Sanctuary* hub (Blacksmith, Sword Master, Bounty Board, NPCs) + *Whispering Wilds* handcrafted biome (secrets, rare monster, light environmental puzzles, hidden mini-boss, Major Boss + unique boss sword).
+- **Milestone 4 — Depth & Expansion:** Katana & Dual Swords + Weapon Mastery, Weapon Evolution, enemy armor/shields/elements, *Sunken Reliquary* biome, controller support, optional 2-sword mid-combat swapping.
+- **Milestone 5 — Co-op & Full World:** Invite-only 2–4 player Host/Client co-op (scaled dungeons/bosses, item trading), *Cinderpeak Caldera*, *Frostveil Citadel*, *The Riftscar*, endgame hunts, custom art & audio polish.

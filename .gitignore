@@ -1,0 +1,22 @@
+# Godot 4 auto-generated import & shader cache
+.godot/
+
+# Godot 4 mono / C# artifacts (precautionary)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Exported builds and generated translation files
+builds/
+export/
+*.translation
+
+# Keep *.import files tracked so Godot preserves asset import settings across clones.
+
+# OS and editor temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.swp
+*~
