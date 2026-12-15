@@ -1,5 +1,5 @@
 extends Node
-## Central signal relay for decoupled gameplay and combat feedback (Stage 3-6 signals).
+## Central signal relay for decoupled gameplay and combat feedback (Stage 3-7 signals).
 
 signal sword_swung(combo_step: int, direction: Vector2)
 signal hit_landed(target: Node, damage: int, hit_position: Vector2, is_finisher: bool)
@@ -13,3 +13,4 @@ signal player_health_changed(player: Node, current_hp: int, max_hp: int)
 signal player_spirit_changed(player: Node, current_spirit: float, max_spirit: float)
 signal ability_used(player: Node, slot_index: int, ability_id: StringName, cooldown: float)
 signal ability_cooldowns_reset(player: Node)
+signal weapon_equipped(player: Node, weapon_data: Resource)

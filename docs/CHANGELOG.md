@@ -4,6 +4,28 @@ All notable project setup, design, implementation, and verified test changes are
 
 ---
 
+## [0.7.0] — Stage 7A: Weapon System & Greatsword (Verified)
+
+### Added
+- `combat/weapons/weapon_attack_step.gd`, `combat/weapons/weapon_attack_step.gd.uid`, `combat/weapons/weapon_data.gd`, and `combat/weapons/weapon_data.gd.uid`: typed Godot `Resource` classes (`WeaponAttackStep`, `WeaponData`) storing per-hit combo damage/knockback/Break/Spirit values, animation names, recovery timings, movement multipliers, `cancel_lockout_duration`, `SwordHitbox` capsule geometry, visual scaling/tinting, and HUD accent color.
+- `data/weapons/balanced_sword.tres`: *Iron Longsword* (`balanced_sword`) resource preserving 100% Stage 3–6 parity (`15 / 18 / 28` damage, `12 / 15 / 25` Break, `150 / 165 / 250` knockback, `+6 / +6 / +12` Spirit, `0.45×` swing move speed, `r=11 / h=46 / offset=21` capsule).
+- `data/weapons/greatsword.tres`: *Stonebreaker Claymore* (`greatsword`) heavy archetype (`24 / 30 / 44` damage, `26 / 32 / 48` Break [`106` total], `210 / 240 / 330` knockback, `+9 / +10 / +16` Spirit, `0.22×` swing move speed, `0.10s` chain / `0.32s` finisher recovery, `0.95s` combo reset, `0.05s` opening commitment permitting Dash, Parry, and Shadow Dash cancels, expanded `r=16 / h=68 / offset=30` capsule hitbox, broader forged blade, and amber-gold cleave arcs).
+- `combat/event_bus.gd`: added Stage 7 signal contract `weapon_equipped(player, weapon_data)`.
+- `docs/ART_DIRECTION.md`: new reusable style bible establishing the approved **Option B + A Hybrid (Proposal 2 + Proposal 3 transient combat light flashes)** dark-fantasy direction and post-Stage-7A incremental rollout (`Visual Phase V1`–`V2+`) with strict combat/hitbox/collision preservation.
+
+### Changed
+- `project.godot`: added the confirmed **14th** Input Map action `weapon_swap` bound to **`Tab`**.
+- `entities/player/player.tscn` and `entities/player/player.gd`: refactored combo playback to read `equipped_weapon: WeaponData` dynamically (`equip_weapon()`, `_can_cancel_active_attack()`), added 3 slower heavy Greatsword animations (`greatsword_swing_1..3` at `0.42s / 0.40s / 0.56s`), `--weapon=greatsword` CLI playtest support, and `Tab` prototype swap toggling via `prototype_weapons` / `request_weapon_swap()` (blocked cleanly during active swings, dashes, parries, and Shadow Dash).
+- `scenes/ui/combat_hud.tscn` and `scenes/ui/combat_hud.gd`: added the bottom-right `WeaponPanel` (`[Tab] Weapon`) badge displaying the equipped weapon name and accent border color via `EventBus.weapon_equipped`.
+- `docs/GDD.md`, `docs/DECISIONS.md`, and `docs/ROADMAP.md`: logged `DEC-019` (Stage 7A weapon system & `Tab` swap) and `DEC-020` (Option B + A Hybrid visual direction revision), updated `GDD.md` to 14 actions + approved art direction, and completed Stage 7A Steps 7A.1–7A.4.
+
+### Verified
+- Godot 4.8 headless boot checks (`--headless --quit` default Longsword and `-- --weapon=greatsword`) passed with `0 errors` and `0 warnings`.
+- All **11** headless real-physics test suites (`verify_stage7a_step1.gd`–`verify_stage7a_step4.gd`, `verify_stage6_step1.gd`–`verify_stage6_step4.gd`, `verify_stage5_step4.gd`, and `verify_stage4_step3.gd`–`verify_stage4_step4.gd`) exited `0` with `0 errors` and `0 warnings` (including live Dodge-Counter + Parry → `Tab` swap to Greatsword → Flow `BROKEN` shatter & amplified kill → swap back to Longsword → Shadow Dash).
+- Manual playtesting in Godot 4.8 (`Godot_v4.8-stable_win64_console.exe`) passed across Steps 7A.1, 7A.2, and 7A.3.
+
+---
+
 ## [0.6.0] — Stage 6: Spirit Energy, Break & First Ability (Verified)
 
 ### Added
