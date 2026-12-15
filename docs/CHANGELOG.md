@@ -4,6 +4,29 @@ All notable project setup, design, implementation, and verified test changes are
 
 ---
 
+## [0.5.0] — Stage 5: Defensive Combat (Verified)
+
+### Added
+- `scenes/test_arena/test_arena.gd` and `scenes/test_arena/test_arena.gd.uid`: listens to `EventBus.enemy_died` and optionally respawns *Forest Stalker* at `(312, -96)` after `3.0s` (`respawn_forest_stalker_enabled = true`) for continuous defensive sparring.
+- `combat/event_bus.gd`: added Stage 5 signal contracts `dodge_counter_triggered`, `perfect_parry_triggered`, and `flow_window_changed`.
+- `entities/player/player.tscn` and `entities/player/player.gd`: added `Visuals/FlowAura`, `Visuals/DashPivot/DashTrail`, and `Visuals/ParryPivot/ParryArc` plus complete Stage 5 defense mechanics:
+  - Directional Dash (`dodge` / `Space`, `420 px/s`, `0.18s` duration & *i-frames*, `0.55s` cooldown) following `WASD` with 360° cursor fallback when stationary and active-swing cancelation.
+  - **Dodge-Counter:** passing through an active enemy hitbox during dash *i-frames* (max once per dash, excluded from post-hit *i-frames*) negates damage and opens a cyan `1.2s` **Flow Window** (`1.35×` damage / `1.2×` knockback + finisher hitstop/sparks on the next swing).
+  - **Perfect Parry (`parry` / `RMB`):** tight `0.20s` guard window with `0.30s` whiff recovery penalty; timed parries skip whiff recovery, grant brief `0.20s` clash grace, open a gold `1.2s` Flow Window, stagger attackers via `apply_parry_stagger(push_dir)`, and emit `EventBus.perfect_parry_triggered`.
+
+### Changed
+- `entities/enemies/forest_stalker.gd`: added `State.STAGGERED` (`0.90s` gold punish window, `175 px/s` recoil, canceling `LUNGE_2` and deferring `LungeHitbox` disable cleanly inside physics callbacks).
+- `combat/feedback/combat_feedback.gd` and `combat/feedback/hit_sparks.gd`: added Dodge-Counter (`45ms` hitstop + 16 cyan sparks) and Perfect Parry (`75ms` clash hitstop + 22 gold sparks) responses via shared burst helpers.
+- `scenes/test_arena/test_arena.tscn`: attached `res://scenes/test_arena/test_arena.gd`.
+- `docs/DECISIONS.md`: logged `DEC-014` (dash priority & practice respawn) and `DEC-015` (parry, whiff, stagger, and Flow Window contracts).
+
+### Verified
+- Godot 4.8 headless load check (`--headless --quit`) passed with `0 errors` and `0 warnings`.
+- Headless real-physics verification suites passed across Stage 5 Steps 5.1–5.4 (incl. live Dodge-Counter `LUNGE_1` -> Perfect Parry `LUNGE_2` -> Stagger Punish loop, whiff interruption, and respawn cleanup) plus Stage 4 Steps 4.3–4.4 regressions.
+- Manual playtesting in Godot 4.8 (`Godot_v4.8-stable_win64_console.exe`) passed across Steps 5.1, 5.2, and 5.3.
+
+---
+
 ## [0.4.0] — Stage 4: First Enemy AI (Verified)
 
 ### Added

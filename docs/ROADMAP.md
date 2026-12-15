@@ -1,7 +1,7 @@
 # Project Bladebound — Development Roadmap
 
 > **Current Phase:** Milestone 1 — Staged Combat Prototype  
-> **Active Stage:** **Stage 5 — Defensive Combat** *(Planned — Awaiting Approval; Stage 4 Complete)*  
+> **Active Stage:** **Stage 6 — Spirit Energy, Break & First Ability** *(Planned — Awaiting Stage 5 PR Merge & Approval; Stage 5 Complete)*  
 > **Rule:** Never mark a stage `[x] Complete` until all tests and verification checks pass in Godot 4.8.
 
 ---
@@ -38,10 +38,11 @@
 - [x] Step 4.3 — Player `Hurtbox` (`Layer 6: player_hurtbox`), Player HP (`100 HP`), knockback, hit flash, post-hit invulnerability (`0.22s`, tuned cleanly against the 2-hit lunge spacing), and temporary `PlayerSpawn` reset at `0 HP`.
 - [x] Step 4.4 — *Forest Stalker* `Hurtbox` (`Layer 7: enemy_hurtbox`), HP/knockback/hit flash, `EventBus.enemy_died`, defeat burst, and clean `queue_free()`.
 
-### Stage 5 — Defensive Combat *(Not Started)*
-- [ ] Directional Dash (`dodge` / `Space`) with *i-frames*, cooldown, and **Dodge-Counter** window.
-- [ ] **Perfect Parry** (`parry` / `RMB`) ~200ms timing window + whiff recovery penalty.
-- [ ] Stage 5 combat signals (`perfect_parry_triggered`, `dodge_counter_triggered`, `flow_window_changed`) firing combat rewards and ready for Stage 6 Energy hookup.
+### Stage 5 — Defensive Combat *(Verified & Complete)*
+- [x] Step 5.1 — Directional Dash (`dodge` / `Space`) following `WASD` with mouse-cursor fallback when stationary (`420 px/s`, `0.18s` duration & *i-frames*, `0.55s` cooldown, swing attack-cancel, dash trail) plus optional `3.0s` `TestArena` practice respawn for *Forest Stalker*.
+- [x] Step 5.2 — **Dodge-Counter** & `1.2s` **Flow Window** (`EventBus.dodge_counter_triggered`, `EventBus.flow_window_changed`, Flow aura visual, `1.35×` counter sword bonus).
+- [x] Step 5.3 — **Perfect Parry** (`parry` / `RMB`) ~`200ms` guard stance, ~`300ms` whiff recovery penalty, clash hitstop + gold sparks, *Forest Stalker* `STAGGERED` punish window (`~0.90s`), `EventBus.perfect_parry_triggered`, and `1.2s` Flow Window.
+- [x] Step 5.4 — Stage 5 signal & defensive combat sparring verification pass (ready for Stage 6 Spirit Energy & Break hookup).
 
 ### Stage 6 — Spirit Energy, Break & First Ability *(Not Started)*
 - [ ] **Spirit Energy gauge (`0–100`)** wired cleanly to Stage 3/5 attack, Parry, and Dodge-Counter signals.
