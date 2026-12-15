@@ -1,10 +1,13 @@
 extends CharacterBody2D
 ## First enemy AI (Skirmisher): navigates obstacles, visually telegraphs attacks, and performs a 2-hit lunge.
 
-enum State { IDLE, CHASE, TELEGRAPH, LUNGE_1, BETWEEN_LUNGES, LUNGE_2, RECOVER, STAGGERED }
+enum State { IDLE, CHASE, TELEGRAPH, LUNGE_1, BETWEEN_LUNGES, LUNGE_2, RECOVER, STAGGERED, BROKEN }
 
 const TELEGRAPH_BODY_COLOR: Color = Color(1.0, 0.62, 0.26, 1.0)
 const STAGGERED_BODY_COLOR: Color = Color(0.98, 0.88, 0.42, 1.0)
+const BROKEN_BODY_COLOR: Color = Color(1.0, 0.80, 0.30, 1.0)
+const NORMAL_BREAK_BAR_COLOR: Color = Color(0.98, 0.72, 0.22, 1.0)
+const BROKEN_BAR_COLOR: Color = Color(1.0, 0.94, 0.52, 1.0)
 
 @export var move_speed: float = 95.0
 @export var acceleration: float = 900.0
@@ -34,14 +37,26 @@ const STAGGERED_BODY_COLOR: Color = Color(0.98, 0.88, 0.42, 1.0)
 @export var max_health: int = 80
 @export var hit_flash_duration: float = 0.08
 @export var hit_flash_color: Color = Color(1.0, 1.0, 1.0, 1.0)
+@export var max_break: float = 100.0
+@export var break_decay_delay: float = 3.5
+@export var break_decay_rate: float = 12.0
+@export var broken_duration: float = 2.8
+@export var broken_damage_multiplier: float = 1.35
+@export var mark_damage_multiplier: float = 1.35
 
 var current_state: State = State.IDLE
 var facing_direction: Vector2 = Vector2.LEFT
 var attack_direction: Vector2 = Vector2.RIGHT
 var current_health: int = 80
+var current_break: float = 0.0
 var hit_count: int = 0
+var break_count: int = 0
+var mark_applied_count: int = 0
+var mark_consumed_count: int = 0
 var _is_dead: bool = false
 var _hit_flash_timer: float = 0.0
+var _break_decay_delay_timer: float = 0.0
+var _mark_timer: float = 0.0
 var _target: Node2D = null
 var _path_refresh_timer: float = 0.0
 var _state_timer: float = 0.0
@@ -55,7 +70,9 @@ var _mantle_base_color: Color = Color(0.24, 0.45, 0.32, 1.0)
 @onready var body_visual: Polygon2D = $Visuals/Body
 @onready var facing_pivot: Node2D = $Visuals/FacingPivot
 @onready var state_indicator: Polygon2D = $Visuals/StateIndicator
+@onready var mark_indicator: Polygon2D = $Visuals/MarkIndicator
 @onready var health_bar_fill: Polygon2D = $Visuals/HealthBar/BarFill
+@onready var break_bar_fill: Polygon2D = $Visuals/BreakBar/BarFill
 @onready var lunge_pivot: Node2D = $Visuals/LungePivot
 @onready var claw_slash: Polygon2D = $Visuals/LungePivot/ClawSlash
 @onready var telegraph_glint: Polygon2D = $Visuals/TelegraphGlint
@@ -71,22 +88,30 @@ func _ready() -> void:
 	if not is_in_group("enemies"):
 		add_to_group("enemies")
 	current_health = max_health
+	current_break = 0.0
 	_body_base_color = body_visual.color
 	_mantle_base_color = mantle_visual.color
 	_update_health_bar()
+	_update_break_bar()
 	hurtbox.damaged.connect(_on_hurtbox_damaged)
 	facing_pivot.rotation = facing_direction.angle()
 	_reset_attack_visuals()
+	mark_indicator.visible = false
+	mark_indicator.scale = Vector2.ONE
 	state_indicator.color = Color(0.55, 0.62, 0.72, 0.85)
 
 
-func _process(delta: float) -> void:
-	if _is_dead or _hit_flash_timer <= 0.0:
+func _process(_delta: float) -> void:
+	if _is_dead:
 		return
-	_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
-	if _hit_flash_timer <= 0.0:
-		mantle_visual.color = _mantle_base_color
-		_restore_state_body_color()
+	if _hit_flash_timer > 0.0:
+		_hit_flash_timer = maxf(0.0, _hit_flash_timer - _delta)
+		if _hit_flash_timer <= 0.0:
+			mantle_visual.color = _mantle_base_color
+			_restore_state_body_color()
+	if is_marked():
+		var pulse: float = 1.0 + 0.16 * sin(Time.get_ticks_msec() * 0.024)
+		mark_indicator.scale = Vector2(pulse, pulse)
 
 
 func _physics_process(delta: float) -> void:
@@ -98,6 +123,19 @@ func _physics_process(delta: float) -> void:
 
 	if current_state == State.IDLE or current_state == State.CHASE:
 		_attack_cooldown_timer = maxf(0.0, _attack_cooldown_timer - delta)
+
+	if not is_broken() and current_break > 0.0:
+		if _break_decay_delay_timer > 0.0:
+			_break_decay_delay_timer = maxf(0.0, _break_decay_delay_timer - delta)
+		else:
+			current_break = maxf(0.0, current_break - break_decay_rate * delta)
+			_update_break_bar()
+
+	if _mark_timer > 0.0:
+		_mark_timer = maxf(0.0, _mark_timer - delta)
+		if _mark_timer <= 0.0:
+			mark_indicator.visible = false
+			mark_indicator.scale = Vector2.ONE
 
 	_target = _find_nearest_player()
 
@@ -154,22 +192,23 @@ func _physics_process(delta: float) -> void:
 			_state_timer -= delta
 			velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 			if _state_timer <= 0.0:
-				_attack_cooldown_timer = post_attack_cooldown
-				if is_instance_valid(_target) and global_position.distance_to(_target.global_position) <= disengage_radius:
-					_enter_chase()
-				else:
-					_target = null
-					_enter_idle()
+				_finish_recovery_to_chase_or_idle()
 		State.STAGGERED:
 			_state_timer -= delta
 			velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 			if _state_timer <= 0.0:
-				_attack_cooldown_timer = post_attack_cooldown
-				if is_instance_valid(_target) and global_position.distance_to(_target.global_position) <= disengage_radius:
-					_enter_chase()
-				else:
-					_target = null
-					_enter_idle()
+				_finish_recovery_to_chase_or_idle()
+		State.BROKEN:
+			_state_timer -= delta
+			velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+			visuals.position = Vector2(sin(Time.get_ticks_msec() * 0.06) * 1.2, 0.0)
+			break_bar_fill.scale.x = clampf(_state_timer / maxf(0.01, broken_duration), 0.0, 1.0)
+			if _state_timer <= 0.0:
+				visuals.position = Vector2.ZERO
+				current_break = 0.0
+				break_bar_fill.color = NORMAL_BREAK_BAR_COLOR
+				_update_break_bar()
+				_finish_recovery_to_chase_or_idle()
 
 	move_and_slide()
 
@@ -323,14 +362,55 @@ func _find_nearest_player() -> Node2D:
 	return nearest
 
 
+func is_broken() -> bool:
+	return current_state == State.BROKEN
+
+
+func is_marked() -> bool:
+	return _mark_timer > 0.0
+
+
+func apply_mark(duration: float = 5.0) -> void:
+	if _is_dead or duration <= 0.0:
+		return
+	_mark_timer = maxf(_mark_timer, duration)
+	mark_applied_count += 1
+	mark_indicator.visible = true
+	print("[ForestStalker] MARKED! (%.1fs, +35%% next ability damage)" % _mark_timer)
+
+
+func consume_mark_multiplier() -> float:
+	if _is_dead or not is_marked():
+		return 1.0
+	_mark_timer = 0.0
+	mark_consumed_count += 1
+	mark_indicator.visible = false
+	mark_indicator.scale = Vector2.ONE
+	print("[ForestStalker] MARK CONSUMED! (%.2fx ability damage)" % mark_damage_multiplier)
+	return mark_damage_multiplier
+
+
+func _finish_recovery_to_chase_or_idle() -> void:
+	_attack_cooldown_timer = post_attack_cooldown
+	if is_instance_valid(_target) and global_position.distance_to(_target.global_position) <= disengage_radius:
+		_enter_chase()
+	else:
+		_target = null
+		_enter_idle()
+
+
 func _on_hurtbox_damaged(amount: int, knockback: Vector2, _hit_position: Vector2, attacker: Node) -> void:
 	if _is_dead or amount <= 0:
 		return
 
 	hit_count += 1
-	current_health = maxi(0, current_health - amount)
+	var final_damage: int = int(round(float(amount) * broken_damage_multiplier)) if is_broken() else amount
+	current_health = maxi(0, current_health - final_damage)
 	velocity = knockback
-	print("[ForestStalker] Took %d damage (HP: %d/%d)" % [amount, current_health, max_health])
+	if is_broken():
+		print("[ForestStalker] Took %d damage [BROKEN!] (HP: %d/%d)" % [final_damage, current_health, max_health])
+	else:
+		print("[ForestStalker] Took %d damage (HP: %d/%d)" % [final_damage, current_health, max_health])
 	_update_health_bar()
 
 	if current_health <= 0:
@@ -343,10 +423,42 @@ func _on_hurtbox_damaged(amount: int, knockback: Vector2, _hit_position: Vector2
 		_enter_chase()
 
 
+func apply_break_damage(amount: float) -> void:
+	if _is_dead or is_broken() or amount <= 0.0:
+		return
+	current_break = clampf(current_break + amount, 0.0, max_break)
+	_break_decay_delay_timer = break_decay_delay
+	_update_break_bar()
+	if current_break >= max_break:
+		_enter_broken()
+
+
+func _enter_broken() -> void:
+	current_state = State.BROKEN
+	_state_timer = broken_duration
+	break_count += 1
+	current_break = max_break
+	visuals.position = Vector2.ZERO
+	claw_slash.visible = false
+	telegraph_glint.visible = false
+	telegraph_glint.scale = Vector2.ONE
+	# Defer disabling the lunge hitbox because Break triggers synchronously inside area_entered.
+	lunge_hitbox_shape.set_deferred("disabled", true)
+	if _hit_flash_timer <= 0.0:
+		body_visual.color = BROKEN_BODY_COLOR
+	state_indicator.color = Color(1.0, 0.72, 0.22, 1.0)
+	break_bar_fill.color = BROKEN_BAR_COLOR
+	break_bar_fill.scale.x = 1.0
+	print("[ForestStalker] BROKEN! (%.2fs stun, %.2fx damage taken)" % [broken_duration, broken_damage_multiplier])
+	EventBus.enemy_broken.emit(self, global_position, broken_duration)
+
+
 func _die() -> void:
 	if _is_dead:
 		return
 	_is_dead = true
+	_mark_timer = 0.0
+	mark_indicator.visible = false
 	visuals.visible = false
 	velocity = Vector2.ZERO
 	# Defer collision/area shutdown because _die() runs synchronously inside area_entered.
@@ -361,7 +473,7 @@ func _die() -> void:
 
 
 func apply_parry_stagger(push_direction: Vector2 = Vector2.ZERO) -> void:
-	if _is_dead:
+	if _is_dead or is_broken():
 		return
 	current_state = State.STAGGERED
 	_state_timer = parry_stagger_duration
@@ -390,6 +502,8 @@ func _restore_state_body_color() -> void:
 		body_visual.color = TELEGRAPH_BODY_COLOR
 	elif current_state == State.STAGGERED:
 		body_visual.color = STAGGERED_BODY_COLOR
+	elif current_state == State.BROKEN:
+		body_visual.color = BROKEN_BODY_COLOR
 	else:
 		body_visual.color = _body_base_color
 
@@ -397,3 +511,8 @@ func _restore_state_body_color() -> void:
 func _update_health_bar() -> void:
 	var ratio: float = clampf(float(current_health) / float(max_health), 0.0, 1.0)
 	health_bar_fill.scale.x = ratio
+
+
+func _update_break_bar() -> void:
+	var ratio: float = clampf(current_break / maxf(1.0, max_break), 0.0, 1.0)
+	break_bar_fill.scale.x = ratio

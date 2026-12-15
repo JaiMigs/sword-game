@@ -6,6 +6,7 @@ extends Node
 @export var hitstop_finisher_sec: float = 0.07
 @export var hitstop_dodge_counter_sec: float = 0.045
 @export var hitstop_parry_sec: float = 0.075
+@export var hitstop_break_sec: float = 0.085
 @export var hitstop_time_scale: float = 0.05
 @export var hit_sparks_scene: PackedScene = preload("res://combat/feedback/hit_sparks.tscn")
 
@@ -19,6 +20,8 @@ func _ready() -> void:
 	EventBus.enemy_died.connect(_on_enemy_died)
 	EventBus.dodge_counter_triggered.connect(_on_dodge_counter_triggered)
 	EventBus.perfect_parry_triggered.connect(_on_perfect_parry_triggered)
+	EventBus.enemy_broken.connect(_on_enemy_broken)
+	EventBus.ability_used.connect(_on_ability_used)
 
 
 func _process(_delta: float) -> void:
@@ -73,6 +76,16 @@ func _on_dodge_counter_triggered(_attacker: Node, dodge_position: Vector2) -> vo
 func _on_perfect_parry_triggered(_attacker: Node, parry_position: Vector2) -> void:
 	trigger_hitstop(hitstop_parry_sec)
 	_spawn_parry_clash_burst(parry_position)
+
+
+func _on_enemy_broken(_enemy: Node, break_position: Vector2, _duration: float) -> void:
+	trigger_hitstop(hitstop_break_sec)
+	_spawn_burst(break_position, &"play_break_shatter_burst")
+
+
+func _on_ability_used(player: Node, _slot_index: int, ability_id: StringName, _cooldown: float) -> void:
+	if ability_id == &"shadow_dash" and player is Node2D:
+		_spawn_burst((player as Node2D).global_position, &"play_shadow_dash_burst")
 
 
 func _spawn_hit_sparks(hit_position: Vector2, is_finisher: bool) -> void:

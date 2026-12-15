@@ -45,6 +45,28 @@ func play_parry_clash_burst() -> void:
 	_start_one_shot()
 
 
+func play_break_shatter_burst() -> void:
+	amount = 28
+	lifetime = 0.38
+	initial_velocity_min = 95.0
+	initial_velocity_max = 225.0
+	scale_amount_min = 2.8
+	scale_amount_max = 4.8
+	color = Color(1.0, 0.72, 0.22, 1.0)
+	_start_one_shot()
+
+
+func play_shadow_dash_burst() -> void:
+	amount = 16
+	lifetime = 0.24
+	initial_velocity_min = 65.0
+	initial_velocity_max = 155.0
+	scale_amount_min = 2.0
+	scale_amount_max = 3.6
+	color = Color(0.76, 0.44, 1.0, 1.0)
+	_start_one_shot()
+
+
 func _start_one_shot() -> void:
 	if not finished.is_connected(queue_free):
 		finished.connect(queue_free)

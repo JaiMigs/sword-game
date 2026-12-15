@@ -1,0 +1,129 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/combat_hud.gd" id="1_combat_hud_script"]
+
+[node name="CombatHud" type="CanvasLayer"]
+script = ExtResource("1_combat_hud_script")
+
+[node name="StatusPanel" type="PanelContainer" parent="."]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 188.0
+offset_bottom = 52.0
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="StatusPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 5
+
+[node name="Rows" type="VBoxContainer" parent="StatusPanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="HpRow" type="HBoxContainer" parent="StatusPanel/Margin/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="HpTitle" type="Label" parent="StatusPanel/Margin/Rows/HpRow"]
+custom_minimum_size = Vector2(18, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "HP"
+
+[node name="HpBar" type="ProgressBar" parent="StatusPanel/Margin/Rows/HpRow"]
+custom_minimum_size = Vector2(96, 10)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+value = 100.0
+show_percentage = false
+
+[node name="HpValueLabel" type="Label" parent="StatusPanel/Margin/Rows/HpRow"]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "100/100"
+horizontal_alignment = 2
+
+[node name="SpiritRow" type="HBoxContainer" parent="StatusPanel/Margin/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="SpiritTitle" type="Label" parent="StatusPanel/Margin/Rows/SpiritRow"]
+custom_minimum_size = Vector2(18, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "SP"
+
+[node name="SpiritBar" type="ProgressBar" parent="StatusPanel/Margin/Rows/SpiritRow"]
+custom_minimum_size = Vector2(96, 10)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+show_percentage = false
+
+[node name="SpiritValueLabel" type="Label" parent="StatusPanel/Margin/Rows/SpiritRow"]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "0/100"
+horizontal_alignment = 2
+
+[node name="FlowBadge" type="PanelContainer" parent="."]
+visible = false
+offset_left = 10.0
+offset_top = 56.0
+offset_right = 114.0
+offset_bottom = 74.0
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="FlowBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 2
+
+[node name="FlowBadgeLabel" type="Label" parent="FlowBadge/Margin"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "FLOW"
+
+[node name="Slot1Panel" type="PanelContainer" parent="."]
+modulate = Color(0.68, 0.72, 0.8, 0.85)
+offset_left = 10.0
+offset_top = 316.0
+offset_right = 108.0
+offset_bottom = 350.0
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="Slot1Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="Slot1Box" type="VBoxContainer" parent="Slot1Panel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Slot1Title" type="Label" parent="Slot1Panel/Margin/Slot1Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "[Q] Shadow Dash"
+
+[node name="Slot1CostLabel" type="Label" parent="Slot1Panel/Margin/Slot1Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "20 SP"

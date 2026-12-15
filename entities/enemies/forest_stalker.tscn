@@ -41,12 +41,18 @@ color = Color(1, 0.86, 0.42, 1)
 polygon = PackedVector2Array(9, 0, 4, -4, 5, 0, 4, 4)
 
 [node name="StateIndicator" type="Polygon2D" parent="Visuals"]
-position = Vector2(0, -21)
+position = Vector2(0, -24)
 color = Color(0.55, 0.62, 0.72, 0.85)
 polygon = PackedVector2Array(0, -4, 4, 0, 0, 4, -4, 0)
 
+[node name="MarkIndicator" type="Polygon2D" parent="Visuals"]
+position = Vector2(11, -24)
+visible = false
+color = Color(0.84, 0.42, 1, 1)
+polygon = PackedVector2Array(0, -5, 2, -2, 5, 0, 2, 2, 0, 5, -2, 2, -5, 0, -2, -2)
+
 [node name="HealthBar" type="Node2D" parent="Visuals"]
-position = Vector2(-12, -15)
+position = Vector2(-12, -18)
 
 [node name="BarBackground" type="Polygon2D" parent="Visuals/HealthBar"]
 color = Color(0.08, 0.09, 0.12, 0.9)
@@ -56,6 +62,18 @@ polygon = PackedVector2Array(0, 0, 24, 0, 24, 3, 0, 3)
 color = Color(0.92, 0.28, 0.3, 1)
 polygon = PackedVector2Array(0, 0, 24, 0, 24, 3, 0, 3)
 
+[node name="BreakBar" type="Node2D" parent="Visuals"]
+position = Vector2(-12, -14)
+
+[node name="BarBackground" type="Polygon2D" parent="Visuals/BreakBar"]
+color = Color(0.08, 0.09, 0.12, 0.9)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 2, 0, 2)
+
+[node name="BarFill" type="Polygon2D" parent="Visuals/BreakBar"]
+scale = Vector2(0, 1)
+color = Color(0.98, 0.72, 0.22, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 2, 0, 2)
+
 [node name="LungePivot" type="Node2D" parent="Visuals"]
 
 [node name="ClawSlash" type="Polygon2D" parent="Visuals/LungePivot"]
@@ -64,7 +82,7 @@ color = Color(1, 0.34, 0.26, 0.9)
 polygon = PackedVector2Array(8, -12, 26, -5, 22, 0, 26, 5, 8, 12, 13, 0)
 
 [node name="TelegraphGlint" type="Polygon2D" parent="Visuals"]
-position = Vector2(0, -31)
+position = Vector2(0, -34)
 visible = false
 color = Color(1, 0.92, 0.3, 1)
 polygon = PackedVector2Array(0, -8, 2, -2, 8, 0, 2, 2, 0, 8, -2, 2, -8, 0, -2, -2)
