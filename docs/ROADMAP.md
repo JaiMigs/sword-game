@@ -1,7 +1,7 @@
 # Project Bladebound — Development Roadmap
 
 > **Current Phase:** Milestone 1 — Staged Combat Prototype  
-> **Active Stage:** **Stage 7A — Weapon System & Greatsword** *(Next Up — Stage 6 Verified & Complete)*  
+> **Active Stage:** **Visual Phase V1 — Dark Fantasy Visual Upgrade** *(Next Up — Stage 7A Verified & Complete; Stage 7B follows Visual Phase V1)*  
 > **Rule:** Never mark a stage `[x] Complete` until all tests and verification checks pass in Godot 4.8.
 
 ---
@@ -50,10 +50,11 @@
 - [x] Step 6.3 — First active ability (**Shadow Dash**, `ability_1` / `Q`) spending Spirit Energy (`20 SP`) with cooldown, **Marked** setup, and Flow-empowered slashing echo.
 - [x] Step 6.4 — Stage 6 integration & sparring verification pass + PR #3.
 
-### Stage 7A — Weapon System & Greatsword *(Not Started)*
-- [ ] Data-driven `WeaponData` Godot `Resource` definitions (`balanced_sword.tres`, `greatsword.tres`).
-- [ ] **Greatsword** (*Stonebreaker Claymore*) with slower heavy wide arcs, longer reach, strong knockback, and high Break damage.
-- [ ] Prototype sword swap test toggle so both archetypes can be compared side-by-side.
+### Stage 7A — Weapon System & Greatsword *(Verified & Complete)*
+- [x] Step 7A.1 — Data-driven `WeaponData` & `WeaponAttackStep` Godot `Resource` foundation (`balanced_sword.tres` — *Iron Longsword*) with 100% Stage 3–6 parity + `EventBus.weapon_equipped`.
+- [x] Step 7A.2 — **Greatsword** (`greatsword.tres` — *Stonebreaker Claymore*) with heavy slower animations (`greatsword_swing_1..3`), wider/longer reach, strong knockback, and high Break damage.
+- [x] Step 7A.3 — Prototype sword swap toggle (`weapon_swap` / `Tab`) + minimal `CombatHud` active-weapon badge.
+- [x] Step 7A.4 — Stage 7A integration & sparring verification pass, living docs (`GDD.md`, `DEC-019`, `CHANGELOG.md` `[0.7.0]`), and PR #4.
 
 ### Stage 7B — Full Ability Kit, Combos & Enemy Variety *(Not Started)*
 - [ ] Remaining 3 active abilities: *Shatter Cleave* (`E`), *Phantom Thrust* (`R`), *Tempest Arc* (`Shift`).

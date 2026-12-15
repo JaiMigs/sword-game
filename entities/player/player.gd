@@ -1,18 +1,16 @@
 extends CharacterBody2D
 ## Handles 8-directional top-down movement, 360-degree mouse aiming, and 3-hit combo swordplay.
 
+const DEFAULT_WEAPON_PATH: String = "res://data/weapons/balanced_sword.tres"
+const GREATSWORD_WEAPON_PATH: String = "res://data/weapons/greatsword.tres"
 const SHADOW_ECHO_SCENE: PackedScene = preload("res://combat/abilities/shadow_echo.tscn")
 const DASH_TRAIL_NORMAL_COLOR: Color = Color(0.45, 0.92, 1.0, 0.72)
 const DASH_TRAIL_SHADOW_COLOR: Color = Color(0.76, 0.44, 1.0, 0.88)
 const FLOW_AURA_DODGE_COLOR: Color = Color(0.45, 0.96, 1.0, 0.38)
 const FLOW_AURA_PARRY_COLOR: Color = Color(1.0, 0.88, 0.35, 0.44)
 
-const COMBO_STEPS: Array[Dictionary] = [
-	{"anim": &"sword_swing_1", "damage": 15, "knockback": 150.0, "break_damage": 12.0},
-	{"anim": &"sword_swing_2", "damage": 18, "knockback": 165.0, "break_damage": 15.0},
-	{"anim": &"sword_swing_3", "damage": 28, "knockback": 250.0, "break_damage": 25.0},
-]
-
+@export var equipped_weapon: WeaponData = null
+@export var prototype_weapons: Array[WeaponData] = []
 @export var move_speed: float = 150.0
 @export var acceleration: float = 1400.0
 @export var friction: float = 1600.0
@@ -95,6 +93,9 @@ var _parry_whiff_timer: float = 0.0
 var _flow_timer: float = 0.0
 var _dodge_counter_triggered_this_dash: bool = false
 var _active_swing_is_flow_counter: bool = false
+var _active_attack_step: WeaponAttackStep = null
+var _attack_elapsed_time: float = 0.0
+var _equipped_weapon_index: int = 0
 var _hit_flash_timer: float = 0.0
 var _body_base_color: Color = Color.WHITE
 var _spawn_position: Vector2 = Vector2.ZERO
@@ -108,8 +109,11 @@ var _spawn_position: Vector2 = Vector2.ZERO
 @onready var parry_pivot: Node2D = $Visuals/ParryPivot
 @onready var parry_arc: Polygon2D = $Visuals/ParryPivot/ParryArc
 @onready var slash_pivot: Node2D = $Visuals/SlashPivot
+@onready var slash_arc: Polygon2D = $Visuals/SlashPivot/SlashArc
+@onready var sword_blade: Polygon2D = $Visuals/SlashPivot/BladePivot/SwordBlade
 @onready var attack_pivot: Node2D = $AttackPivot
 @onready var sword_hitbox: Hitbox = $AttackPivot/SwordHitbox
+@onready var sword_hitbox_shape: CollisionShape2D = $AttackPivot/SwordHitbox/CollisionShape2D
 @onready var shadow_dash_hitbox: Hitbox = $ShadowDashHitbox
 @onready var shadow_dash_hitbox_shape: CollisionShape2D = $ShadowDashHitbox/CollisionShape2D
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -136,10 +140,25 @@ func _ready() -> void:
 	sword_hitbox.hit_landed.connect(_on_sword_hitbox_hit_landed)
 	shadow_dash_hitbox.is_ability_attack = true
 	shadow_dash_hitbox.hit_landed.connect(_on_shadow_dash_hitbox_hit_landed)
+	if prototype_weapons.is_empty():
+		var balanced := ResourceLoader.load(DEFAULT_WEAPON_PATH) as WeaponData
+		var greatsword := ResourceLoader.load(GREATSWORD_WEAPON_PATH) as WeaponData
+		if balanced != null:
+			prototype_weapons.append(balanced)
+		if greatsword != null:
+			prototype_weapons.append(greatsword)
+	if "--weapon=greatsword" in OS.get_cmdline_user_args():
+		equipped_weapon = ResourceLoader.load(GREATSWORD_WEAPON_PATH) as WeaponData
+	elif equipped_weapon == null:
+		equipped_weapon = ResourceLoader.load(DEFAULT_WEAPON_PATH) as WeaponData
+	if equipped_weapon != null:
+		equip_weapon(equipped_weapon)
 
 
 func _process(delta: float) -> void:
 	_apply_aim(_read_aim_direction())
+	if _read_weapon_swap_input():
+		request_weapon_swap()
 	if _read_ability_1_input():
 		request_ability_1()
 	if _read_dodge_input():
@@ -158,6 +177,8 @@ func _physics_process(delta: float) -> void:
 	_dash_iframe_timer = maxf(0.0, _dash_iframe_timer - delta)
 	_dash_cooldown_timer = maxf(0.0, _dash_cooldown_timer - delta)
 	_shadow_dash_cooldown_timer = maxf(0.0, _shadow_dash_cooldown_timer - delta)
+	if is_attacking:
+		_attack_elapsed_time += delta
 
 	if is_flow_active:
 		_flow_timer = maxf(0.0, _flow_timer - delta)
@@ -250,6 +271,8 @@ func request_dash() -> bool:
 func start_dash(direction: Vector2) -> bool:
 	if is_dashing or is_shadow_dashing or is_parrying or is_parry_whiffing or _dash_cooldown_timer > 0.0:
 		return false
+	if is_attacking and not _can_cancel_active_attack():
+		return false
 
 	# Canceling an active swing lets players react mid-combo instead of getting animation-locked.
 	if is_attacking:
@@ -295,6 +318,8 @@ func request_ability_1() -> bool:
 
 func start_shadow_dash(direction: Vector2) -> bool:
 	if is_shadow_dashing or is_parrying or is_parry_whiffing or _shadow_dash_cooldown_timer > 0.0 or not has_spirit_energy(shadow_dash_cost):
+		return false
+	if is_attacking and not _can_cancel_active_attack():
 		return false
 
 	if is_attacking:
@@ -381,6 +406,8 @@ func request_parry() -> bool:
 func start_parry(direction: Vector2) -> bool:
 	if is_dashing or is_shadow_dashing or is_parrying or is_parry_whiffing:
 		return false
+	if is_attacking and not _can_cancel_active_attack():
+		return false
 
 	# Parry cancels an active sword swing so players can guard reactively.
 	if is_attacking:
@@ -426,23 +453,84 @@ func request_attack() -> bool:
 	return false
 
 
+func _read_weapon_swap_input() -> bool:
+	return Input.is_action_just_pressed("weapon_swap")
+
+
+func request_weapon_swap() -> bool:
+	if is_attacking or is_dashing or is_shadow_dashing or is_parrying or is_parry_whiffing:
+		return false
+	if prototype_weapons.size() < 2:
+		return false
+	var next_index: int = (_equipped_weapon_index + 1) % prototype_weapons.size()
+	return equip_weapon(prototype_weapons[next_index])
+
+
+func equip_weapon(weapon: WeaponData) -> bool:
+	if weapon == null or weapon.get_step_count() <= 0:
+		return false
+	if is_attacking:
+		cancel_attack()
+	else:
+		reset_combo()
+
+	equipped_weapon = weapon
+	for i in range(prototype_weapons.size()):
+		if prototype_weapons[i] == weapon or (prototype_weapons[i] != null and prototype_weapons[i].weapon_id == weapon.weapon_id):
+			_equipped_weapon_index = i
+			break
+	attack_move_speed_multiplier = weapon.attack_move_speed_multiplier
+	combo_chain_cooldown = weapon.combo_chain_cooldown
+	combo_finisher_cooldown = weapon.combo_finisher_cooldown
+	combo_reset_timeout = weapon.combo_reset_timeout
+
+	if is_node_ready():
+		var hitbox_shape := CapsuleShape2D.new()
+		hitbox_shape.radius = weapon.hitbox_radius
+		hitbox_shape.height = weapon.hitbox_height
+		sword_hitbox_shape.shape = hitbox_shape
+		sword_hitbox_shape.position = Vector2(weapon.hitbox_offset_x, 0.0)
+		slash_pivot.scale = weapon.slash_arc_scale
+		slash_arc.color = weapon.slash_arc_color
+		sword_blade.scale = weapon.blade_scale
+		sword_blade.color = weapon.blade_color
+
+	EventBus.weapon_equipped.emit(self, equipped_weapon)
+	print("[Player] Equipped weapon: %s (%s)" % [weapon.display_name, String(weapon.archetype)])
+	return true
+
+
+func _can_cancel_active_attack() -> bool:
+	if not is_attacking or equipped_weapon == null:
+		return true
+	return _attack_elapsed_time >= equipped_weapon.cancel_lockout_duration
+
+
 func start_attack(direction: Vector2) -> bool:
 	if is_attacking or is_dashing or is_shadow_dashing or is_parrying or is_parry_whiffing or _attack_cooldown_timer > 0.0:
 		return false
+	if equipped_weapon == null or equipped_weapon.get_step_count() <= 0:
+		return false
 
-	var step_index: int = combo_step % COMBO_STEPS.size()
+	var step_count: int = equipped_weapon.get_step_count()
+	var step_index: int = combo_step % step_count
+	var step_data: WeaponAttackStep = equipped_weapon.get_step(step_index)
+	if step_data == null:
+		return false
+
 	combo_step = step_index + 1
 	_combo_reset_timer = 0.0
+	_active_attack_step = step_data
+	_attack_elapsed_time = 0.0
 
 	# Lock each swing's direction when it begins, allowing re-aiming between combo hits.
 	attack_direction = direction.normalized() if direction != Vector2.ZERO else aim_direction
 	slash_pivot.rotation = attack_direction.angle()
 	attack_pivot.rotation = attack_direction.angle()
 
-	var step_data: Dictionary = COMBO_STEPS[step_index]
-	var swing_damage: int = step_data["damage"]
-	var swing_knockback: float = step_data["knockback"]
-	var swing_break: float = step_data["break_damage"]
+	var swing_damage: int = step_data.damage
+	var swing_knockback: float = step_data.knockback
+	var swing_break: float = step_data.break_damage
 	if is_flow_active:
 		swing_damage = int(round(float(swing_damage) * flow_counter_damage_multiplier))
 		swing_knockback *= flow_counter_knockback_multiplier
@@ -455,7 +543,7 @@ func start_attack(direction: Vector2) -> bool:
 
 	sword_hitbox.configure_attack(swing_damage, swing_knockback, attack_direction, self, swing_break)
 	is_attacking = true
-	attack_animation_player.play(step_data["anim"])
+	attack_animation_player.play(step_data.anim_name)
 	EventBus.sword_swung.emit(combo_step, attack_direction)
 	return true
 
@@ -468,6 +556,8 @@ func reset_combo() -> void:
 func cancel_attack() -> void:
 	is_attacking = false
 	_active_swing_is_flow_counter = false
+	_active_attack_step = null
+	_attack_elapsed_time = 0.0
 	_attack_buffer_timer = 0.0
 	_attack_cooldown_timer = 0.0
 	reset_combo()
@@ -480,9 +570,13 @@ func _on_attack_animation_finished(anim_name: StringName) -> void:
 	if not is_attacking or not _is_combo_animation(anim_name):
 		return
 
+	var step_count: int = equipped_weapon.get_step_count() if equipped_weapon != null else 3
+	var was_finisher: bool = (_active_attack_step != null and _active_attack_step.is_finisher) or combo_step >= step_count
 	is_attacking = false
 	_active_swing_is_flow_counter = false
-	if combo_step >= COMBO_STEPS.size():
+	_active_attack_step = null
+	_attack_elapsed_time = 0.0
+	if was_finisher:
 		reset_combo()
 		_attack_cooldown_timer = combo_finisher_cooldown
 	else:
@@ -490,10 +584,14 @@ func _on_attack_animation_finished(anim_name: StringName) -> void:
 		_combo_reset_timer = combo_reset_timeout
 
 
-func _on_sword_hitbox_hit_landed(hurtbox: Hurtbox, damage: int, hit_position: Vector2) -> void:
-	var target: Node = hurtbox.get_parent()
-	var is_finisher: bool = combo_step >= COMBO_STEPS.size() or _active_swing_is_flow_counter
-	gain_spirit_energy(spirit_gain_combo_finisher if is_finisher else spirit_gain_basic_hit, &"finisher" if is_finisher else &"basic_hit")
+func _on_sword_hitbox_hit_landed(hurtbox_hit: Hurtbox, damage: int, hit_position: Vector2) -> void:
+	var target: Node = hurtbox_hit.get_parent()
+	var step_count: int = equipped_weapon.get_step_count() if equipped_weapon != null else 3
+	var step_is_finisher: bool = _active_attack_step.is_finisher if _active_attack_step != null else (combo_step >= step_count)
+	var is_finisher: bool = step_is_finisher or _active_swing_is_flow_counter
+	var base_spirit: float = _active_attack_step.spirit_gain if _active_attack_step != null else spirit_gain_basic_hit
+	var spirit_award: float = maxf(base_spirit, equipped_weapon.flow_counter_spirit_gain) if _active_swing_is_flow_counter and equipped_weapon != null else base_spirit
+	gain_spirit_energy(spirit_award, &"finisher" if is_finisher else &"basic_hit")
 	EventBus.hit_landed.emit(target, damage, hit_position, is_finisher)
 
 
@@ -696,7 +794,4 @@ func _update_health_bar() -> void:
 
 
 func _is_combo_animation(anim_name: StringName) -> bool:
-	for step in COMBO_STEPS:
-		if step["anim"] == anim_name:
-			return true
-	return false
+	return equipped_weapon != null and equipped_weapon.has_animation(anim_name)

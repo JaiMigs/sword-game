@@ -127,3 +127,35 @@ text = "[Q] Shadow Dash"
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "20 SP"
+
+[node name="WeaponPanel" type="PanelContainer" parent="."]
+offset_left = 486.0
+offset_top = 316.0
+offset_right = 630.0
+offset_bottom = 350.0
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="WeaponPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="WeaponBox" type="VBoxContainer" parent="WeaponPanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="WeaponHintLabel" type="Label" parent="WeaponPanel/Margin/WeaponBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "[Tab] Weapon"
+horizontal_alignment = 2
+
+[node name="WeaponNameLabel" type="Label" parent="WeaponPanel/Margin/WeaponBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Iron Longsword"
+horizontal_alignment = 2

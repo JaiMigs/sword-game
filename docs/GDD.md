@@ -2,7 +2,7 @@
 
 > **Working Title:** Project Bladebound (`sword-game`)  
 > **Engine:** Godot Engine 4.8 (Standard Edition) + GDScript  
-> **Genre:** Top-Down 2D Pixel-Art Anime-Fantasy Action RPG  
+> **Genre:** Top-Down 2D Stylized Semi-Realistic Dark Fantasy Action RPG  
 > **Target Platform:** PC-first (Keyboard + Mouse; controller support planned in Milestone 4)  
 > **Development Approach:** Solo passion project built in small, tested stages (`Milestone 1` Stages 1–8, then `Milestones 2–5`)
 
@@ -20,10 +20,10 @@
 
 ## 2. Visual Direction, Camera & Display Configuration
 
-- **Perspective:** Top-down 2D with smooth follow camera and subtle cursor look-ahead (added in Stage 2).
-- **Art Style:** Modern, polished pixel art in a vibrant, mysterious **anime-fantasy** world. Placeholder `Polygon2D` geometry is used in Stage 1–6 so gameplay feel comes before final sprite polish.
-- **Pixel-Art Rendering Configuration (Locked in Stage 1):**
-  - **Base Viewport:** `640 × 360` (exact 16:9 integer divisor of 720p, 1080p, and 1440p)
+- **Perspective:** Top-down 2D with smooth `Camera2D` following (`PlayerCamera`).
+- **Official Art Direction (Revised in `DEC-020`):** **Option B + A Hybrid — 2D Stylized Semi-Realistic Dark Fantasy (Proposal 2 + Proposal 3 transient combat light flashes)** (see [`docs/ART_DIRECTION.md`](ART_DIRECTION.md)): inked 2-tone cel characters and recognizable weapons paired with atmospheric hand-painted mossy stone ruins, dark obsidian/steel/gold HUD, and dramatic Cyan/Gold/Crimson/Violet combat VFX + transient Parry/Break/Shadow light bursts. Visual upgrades roll out incrementally inside `Visuals/` nodes starting in **Visual Phase V1** after Stage 7A merges, without altering combat timings or collision shapes.
+- **Current Prototype Rendering Configuration (`DEC-009`, Retained Until Visual Step V1.1):**
+  - **Base Viewport:** `640 × 360` (exact 16:9 integer divisor of 720p, 1080p, and 1440p; slated for verified HD `1280×720` migration + `PlayerCamera.zoom = Vector2(2, 2)` in Visual Step V1.1)
   - **Window Override:** `1280 × 720` (opens at crisp 2× scale on PC)
   - **Stretch Mode:** `viewport`
   - **Stretch Aspect:** `keep`
@@ -32,7 +32,7 @@
 
 ---
 
-## 3. Controls & Input Map (PC Keyboard + Mouse — 13 Actions)
+## 3. Controls & Input Map (PC Keyboard + Mouse — 14 Actions)
 
 Players move in 8 directions with `WASD` and aim sword attacks, directional dashes, and abilities 360° toward the **mouse cursor**:
 
@@ -49,10 +49,9 @@ Players move in 8 directions with `WASD` and aim sword attacks, directional dash
 | | `ability_2` | `E` | Active Skill Slot 2 (*Shatter Cleave*) |
 | | `ability_3` | `R` | Active Skill Slot 3 (*Phantom Thrust*) |
 | | `ability_4` | `Shift` | Active Skill Slot 4 (*Tempest Arc*) |
-| **Utility (2)** | `interact` | `F` | Interact with Shrines, NPCs, chests, and doors |
+| **Utility (3)** | `interact` | `F` | Interact with Shrines, NPCs, chests, and doors |
 | | `pause` | `Esc` | Pause / system menu |
-
-*(Note: A dedicated `weapon_swap` action will be evaluated/added when 2-sword swapping or Stage 7A prototype weapon toggling is implemented.)*
+| | `weapon_swap` | `Tab` | Swap equipped sword archetype (*Iron Longsword* ↔ *Stonebreaker Claymore*, added in Stage 7A) |
 
 ---
 

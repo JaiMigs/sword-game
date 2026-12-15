@@ -10,6 +10,7 @@ var _hp_fill_style: StyleBoxFlat = null
 var _spirit_fill_style: StyleBoxFlat = null
 var _flow_panel_style: StyleBoxFlat = null
 var _slot1_panel_style: StyleBoxFlat = null
+var _weapon_panel_style: StyleBoxFlat = null
 
 @onready var status_panel: PanelContainer = $StatusPanel
 @onready var hp_bar: ProgressBar = $StatusPanel/Margin/Rows/HpRow/HpBar
@@ -20,6 +21,8 @@ var _slot1_panel_style: StyleBoxFlat = null
 @onready var flow_badge_label: Label = $FlowBadge/Margin/FlowBadgeLabel
 @onready var slot_1_panel: PanelContainer = $Slot1Panel
 @onready var slot_1_cost_label: Label = $Slot1Panel/Margin/Slot1Box/Slot1CostLabel
+@onready var weapon_panel: PanelContainer = $WeaponPanel
+@onready var weapon_name_label: Label = $WeaponPanel/Margin/WeaponBox/WeaponNameLabel
 
 
 func _ready() -> void:
@@ -29,6 +32,7 @@ func _ready() -> void:
 	EventBus.flow_window_changed.connect(_on_flow_window_changed)
 	EventBus.ability_used.connect(_on_ability_used)
 	EventBus.ability_cooldowns_reset.connect(_on_ability_cooldowns_reset)
+	EventBus.weapon_equipped.connect(_on_weapon_equipped)
 
 	# Sync initial values cleanly regardless of scene-tree node ready order.
 	var player := get_tree().get_first_node_in_group("players")
@@ -39,6 +43,7 @@ func _ready() -> void:
 		if player.has_method("get_ability_1_cooldown_remaining"):
 			_slot1_cooldown_remaining = maxf(0.0, float(player.call("get_ability_1_cooldown_remaining")))
 			_refresh_slot_1_display()
+		_on_weapon_equipped(player, player.get("equipped_weapon") as Resource)
 
 
 func _process(delta: float) -> void:
@@ -54,6 +59,8 @@ func _setup_styles() -> void:
 	flow_badge.add_theme_stylebox_override("panel", _flow_panel_style)
 	_slot1_panel_style = _make_box(Color(0.07, 0.08, 0.12, 0.88), Color(0.28, 0.34, 0.45, 0.9), 1)
 	slot_1_panel.add_theme_stylebox_override("panel", _slot1_panel_style)
+	_weapon_panel_style = _make_box(Color(0.07, 0.08, 0.12, 0.88), Color(0.45, 0.92, 1.0, 0.95), 1)
+	weapon_panel.add_theme_stylebox_override("panel", _weapon_panel_style)
 
 	hp_bar.add_theme_stylebox_override("background", _make_box(Color(0.11, 0.13, 0.18, 1.0)))
 	_hp_fill_style = _make_box(Color(0.32, 0.85, 0.48, 1.0))
@@ -125,6 +132,17 @@ func _on_ability_used(_player: Node, slot_index: int, _ability_id: StringName, c
 func _on_ability_cooldowns_reset(_player: Node) -> void:
 	_slot1_cooldown_remaining = 0.0
 	_refresh_slot_1_display()
+
+
+func _on_weapon_equipped(_player: Node, weapon_data: Resource) -> void:
+	if weapon_data == null:
+		return
+	var weapon_name: String = String(weapon_data.get("display_name"))
+	var accent_raw: Variant = weapon_data.get("hud_accent_color")
+	var accent_color: Color = accent_raw as Color if accent_raw is Color else Color(0.45, 0.92, 1.0, 1.0)
+	weapon_name_label.text = weapon_name
+	weapon_name_label.add_theme_color_override("font_color", accent_color)
+	_weapon_panel_style.border_color = accent_color
 
 
 func _refresh_slot_1_display() -> void:

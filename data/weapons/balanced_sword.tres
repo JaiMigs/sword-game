@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="Script" path="res://combat/weapons/weapon_attack_step.gd" id="2_step_script"]
+
+[sub_resource type="Resource" id="Resource_step_1"]
+script = ExtResource("2_step_script")
+anim_name = &"sword_swing_1"
+damage = 15
+knockback = 150.0
+break_damage = 12.0
+spirit_gain = 6.0
+is_finisher = false
+
+[sub_resource type="Resource" id="Resource_step_2"]
+script = ExtResource("2_step_script")
+anim_name = &"sword_swing_2"
+damage = 18
+knockback = 165.0
+break_damage = 15.0
+spirit_gain = 6.0
+is_finisher = false
+
+[sub_resource type="Resource" id="Resource_step_3"]
+script = ExtResource("2_step_script")
+anim_name = &"sword_swing_3"
+damage = 28
+knockback = 250.0
+break_damage = 25.0
+spirit_gain = 12.0
+is_finisher = true
+
+[resource]
+script = ExtResource("1_weapon_data")
+weapon_id = &"iron_longsword"
+display_name = "Iron Longsword"
+archetype = &"balanced_sword"
+combo_steps = Array[ExtResource("2_step_script")]([SubResource("Resource_step_1"), SubResource("Resource_step_2"), SubResource("Resource_step_3")])
+combo_chain_cooldown = 0.04
+combo_finisher_cooldown = 0.18
+combo_reset_timeout = 0.65
+attack_move_speed_multiplier = 0.45
+flow_counter_spirit_gain = 12.0
+cancel_lockout_duration = 0.0
+hitbox_radius = 11.0
+hitbox_height = 46.0
+hitbox_offset_x = 21.0
+blade_scale = Vector2(1, 1)
+blade_color = Color(0.95, 0.97, 1, 1)
+slash_arc_scale = Vector2(1, 1)
+slash_arc_color = Color(0.82, 0.95, 1, 0.92)
+hud_accent_color = Color(0.45, 0.92, 1, 1)
