@@ -1,10 +1,11 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="1_player_scene"]
 [ext_resource type="PackedScene" path="res://scenes/camera/player_camera.tscn" id="2_player_camera_scene"]
 [ext_resource type="PackedScene" path="res://entities/dummy/training_dummy.tscn" id="3_training_dummy_scene"]
 [ext_resource type="PackedScene" path="res://combat/feedback/combat_feedback.tscn" id="4_combat_feedback_scene"]
 [ext_resource type="PackedScene" path="res://entities/enemies/forest_stalker.tscn" id="5_forest_stalker_scene"]
+[ext_resource type="Script" path="res://scenes/test_arena/test_arena.gd" id="6_test_arena_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(896, 16)
@@ -20,6 +21,7 @@ vertices = PackedVector2Array(-420, -228, -252, -228, -196, -228, 196, -228, 252
 polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 7, 6), PackedInt32Array(1, 2, 8, 7), PackedInt32Array(2, 3, 9, 8), PackedInt32Array(3, 4, 10, 9), PackedInt32Array(4, 5, 11, 10), PackedInt32Array(6, 7, 13, 12), PackedInt32Array(8, 9, 15, 14), PackedInt32Array(10, 11, 17, 16), PackedInt32Array(12, 13, 19, 18), PackedInt32Array(13, 14, 20, 19), PackedInt32Array(14, 15, 21, 20), PackedInt32Array(15, 16, 22, 21), PackedInt32Array(16, 17, 23, 22)])
 
 [node name="TestArena" type="Node2D"]
+script = ExtResource("6_test_arena_script")
 
 [node name="ArenaNavigation" type="NavigationRegion2D" parent="."]
 navigation_polygon = SubResource("NavigationPolygon_arena")

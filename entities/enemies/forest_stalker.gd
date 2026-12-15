@@ -1,9 +1,10 @@
 extends CharacterBody2D
 ## First enemy AI (Skirmisher): navigates obstacles, visually telegraphs attacks, and performs a 2-hit lunge.
 
-enum State { IDLE, CHASE, TELEGRAPH, LUNGE_1, BETWEEN_LUNGES, LUNGE_2, RECOVER }
+enum State { IDLE, CHASE, TELEGRAPH, LUNGE_1, BETWEEN_LUNGES, LUNGE_2, RECOVER, STAGGERED }
 
 const TELEGRAPH_BODY_COLOR: Color = Color(1.0, 0.62, 0.26, 1.0)
+const STAGGERED_BODY_COLOR: Color = Color(0.98, 0.88, 0.42, 1.0)
 
 @export var move_speed: float = 95.0
 @export var acceleration: float = 900.0
@@ -21,6 +22,8 @@ const TELEGRAPH_BODY_COLOR: Color = Color(1.0, 0.62, 0.26, 1.0)
 @export var lunge_2_duration: float = 0.18
 @export var recover_duration: float = 0.65
 @export var post_attack_cooldown: float = 0.35
+@export var parry_stagger_duration: float = 0.90
+@export var parry_recoil_speed: float = 175.0
 @export var lunge_1_speed: float = 260.0
 @export var lunge_2_speed: float = 290.0
 @export var lunge_1_damage: int = 12
@@ -148,6 +151,16 @@ func _physics_process(delta: float) -> void:
 				_end_active_lunge()
 				_enter_recover()
 		State.RECOVER:
+			_state_timer -= delta
+			velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+			if _state_timer <= 0.0:
+				_attack_cooldown_timer = post_attack_cooldown
+				if is_instance_valid(_target) and global_position.distance_to(_target.global_position) <= disengage_radius:
+					_enter_chase()
+				else:
+					_target = null
+					_enter_idle()
+		State.STAGGERED:
 			_state_timer -= delta
 			velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 			if _state_timer <= 0.0:
@@ -347,6 +360,25 @@ func _die() -> void:
 	queue_free()
 
 
+func apply_parry_stagger(push_direction: Vector2 = Vector2.ZERO) -> void:
+	if _is_dead:
+		return
+	current_state = State.STAGGERED
+	_state_timer = parry_stagger_duration
+	visuals.position = Vector2.ZERO
+	claw_slash.visible = false
+	telegraph_glint.visible = false
+	telegraph_glint.scale = Vector2.ONE
+	# Defer disabling the lunge hitbox because parry callbacks fire synchronously inside area_entered.
+	lunge_hitbox_shape.set_deferred("disabled", true)
+	if _hit_flash_timer <= 0.0:
+		body_visual.color = STAGGERED_BODY_COLOR
+	state_indicator.color = Color(1.0, 0.94, 0.35, 1.0)
+	var recoil_dir: Vector2 = push_direction.normalized() if push_direction.length_squared() > 0.001 else -attack_direction
+	velocity = recoil_dir * parry_recoil_speed
+	print("[ForestStalker] State -> STAGGERED (%.2fs punish window)" % parry_stagger_duration)
+
+
 func _trigger_hit_flash() -> void:
 	body_visual.color = hit_flash_color
 	mantle_visual.color = hit_flash_color
@@ -356,6 +388,8 @@ func _trigger_hit_flash() -> void:
 func _restore_state_body_color() -> void:
 	if current_state == State.TELEGRAPH or current_state == State.BETWEEN_LUNGES:
 		body_visual.color = TELEGRAPH_BODY_COLOR
+	elif current_state == State.STAGGERED:
+		body_visual.color = STAGGERED_BODY_COLOR
 	else:
 		body_visual.color = _body_base_color
 

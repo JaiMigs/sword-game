@@ -4,6 +4,8 @@ extends Node
 # Initial test range (40-70 ms) for feel testing; not a permanent balance lock.
 @export var hitstop_normal_sec: float = 0.04
 @export var hitstop_finisher_sec: float = 0.07
+@export var hitstop_dodge_counter_sec: float = 0.045
+@export var hitstop_parry_sec: float = 0.075
 @export var hitstop_time_scale: float = 0.05
 @export var hit_sparks_scene: PackedScene = preload("res://combat/feedback/hit_sparks.tscn")
 
@@ -15,6 +17,8 @@ var _saved_time_scale: float = 1.0
 func _ready() -> void:
 	EventBus.hit_landed.connect(_on_hit_landed)
 	EventBus.enemy_died.connect(_on_enemy_died)
+	EventBus.dodge_counter_triggered.connect(_on_dodge_counter_triggered)
+	EventBus.perfect_parry_triggered.connect(_on_perfect_parry_triggered)
 
 
 func _process(_delta: float) -> void:
@@ -61,6 +65,16 @@ func _on_enemy_died(_enemy: Node, death_position: Vector2) -> void:
 	_spawn_defeat_burst(death_position)
 
 
+func _on_dodge_counter_triggered(_attacker: Node, dodge_position: Vector2) -> void:
+	trigger_hitstop(hitstop_dodge_counter_sec)
+	_spawn_dodge_counter_burst(dodge_position)
+
+
+func _on_perfect_parry_triggered(_attacker: Node, parry_position: Vector2) -> void:
+	trigger_hitstop(hitstop_parry_sec)
+	_spawn_parry_clash_burst(parry_position)
+
+
 func _spawn_hit_sparks(hit_position: Vector2, is_finisher: bool) -> void:
 	if hit_sparks_scene == null:
 		return
@@ -76,6 +90,18 @@ func _spawn_hit_sparks(hit_position: Vector2, is_finisher: bool) -> void:
 
 
 func _spawn_defeat_burst(death_position: Vector2) -> void:
+	_spawn_burst(death_position, &"play_defeat_burst")
+
+
+func _spawn_dodge_counter_burst(dodge_position: Vector2) -> void:
+	_spawn_burst(dodge_position, &"play_dodge_counter_burst")
+
+
+func _spawn_parry_clash_burst(parry_position: Vector2) -> void:
+	_spawn_burst(parry_position, &"play_parry_clash_burst")
+
+
+func _spawn_burst(spawn_position: Vector2, method_name: StringName) -> void:
 	if hit_sparks_scene == null:
 		return
 	var host: Node = get_parent()
@@ -85,5 +111,5 @@ func _spawn_defeat_burst(death_position: Vector2) -> void:
 	if sparks == null:
 		return
 	host.add_child(sparks)
-	sparks.global_position = death_position
-	sparks.call("play_defeat_burst")
+	sparks.global_position = spawn_position
+	sparks.call(method_name)

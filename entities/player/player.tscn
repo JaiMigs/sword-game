@@ -383,6 +383,18 @@ position = Vector2(0, 5)
 color = Color(0.05, 0.06, 0.09, 0.45)
 polygon = PackedVector2Array(-6, -2, -3, -4, 3, -4, 6, -2, 6, 2, 3, 4, -3, 4, -6, 2)
 
+[node name="FlowAura" type="Polygon2D" parent="Visuals"]
+visible = false
+color = Color(0.45, 0.96, 1, 0.38)
+polygon = PackedVector2Array(0, -14, 10, -10, 14, 0, 10, 10, 0, 14, -10, 10, -14, 0, -10, -10)
+
+[node name="DashPivot" type="Node2D" parent="Visuals"]
+
+[node name="DashTrail" type="Polygon2D" parent="Visuals/DashPivot"]
+visible = false
+color = Color(0.45, 0.92, 1, 0.72)
+polygon = PackedVector2Array(-2, -6, -18, -3, -24, 0, -18, 3, -2, 6, -6, 0)
+
 [node name="Body" type="Polygon2D" parent="Visuals"]
 color = Color(0.36, 0.78, 0.92, 1)
 polygon = PackedVector2Array(0, -10, 7, -3, 6, 6, -6, 6, -7, -3)
@@ -392,6 +404,13 @@ polygon = PackedVector2Array(0, -10, 7, -3, 6, 6, -6, 6, -7, -3)
 [node name="AimIndicator" type="Polygon2D" parent="Visuals/AimPivot"]
 color = Color(0.98, 0.85, 0.42, 1)
 polygon = PackedVector2Array(18, 0, 12, -4, 14, 0, 12, 4)
+
+[node name="ParryPivot" type="Node2D" parent="Visuals"]
+
+[node name="ParryArc" type="Polygon2D" parent="Visuals/ParryPivot"]
+visible = false
+color = Color(1, 0.92, 0.45, 0.9)
+polygon = PackedVector2Array(12, -14, 19, -8, 21, 0, 19, 8, 12, 14, 15, 7, 16, 0, 15, -7)
 
 [node name="SlashPivot" type="Node2D" parent="Visuals"]
 
