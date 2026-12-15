@@ -1,10 +1,14 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://entities/player/player.gd" id="1_player_script"]
 [ext_resource type="Script" path="res://combat/components/hitbox.gd" id="2_hitbox_script"]
+[ext_resource type="Script" path="res://combat/components/hurtbox.gd" id="3_hurtbox_script"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 7.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hurtbox"]
+radius = 9.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_sword_hitbox"]
 radius = 11.0
@@ -404,9 +408,29 @@ visible = false
 color = Color(0.95, 0.97, 1, 1)
 polygon = PackedVector2Array(9, -2, 27, -1, 30, 0, 27, 1, 9, 2)
 
+[node name="HealthBar" type="Node2D" parent="Visuals"]
+position = Vector2(-12, -18)
+
+[node name="BarBackground" type="Polygon2D" parent="Visuals/HealthBar"]
+color = Color(0.08, 0.09, 0.12, 0.9)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 3, 0, 3)
+
+[node name="BarFill" type="Polygon2D" parent="Visuals/HealthBar"]
+color = Color(0.32, 0.85, 0.48, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 3, 0, 3)
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 2)
 shape = SubResource("CircleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_hurtbox_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("CircleShape2D_hurtbox")
 
 [node name="AttackPivot" type="Node2D" parent="."]
 

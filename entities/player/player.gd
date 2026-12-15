@@ -15,19 +15,33 @@ const COMBO_STEPS: Array[Dictionary] = [
 @export var combo_finisher_cooldown: float = 0.18
 @export var combo_reset_timeout: float = 0.65
 @export var attack_buffer_duration: float = 0.16
+@export var max_health: int = 100
+@export var invulnerability_duration: float = 0.22
+@export var respawn_invulnerability_duration: float = 0.50
+@export var hit_flash_duration: float = 0.10
+@export var hit_flash_color: Color = Color(1.0, 0.42, 0.42, 1.0)
 
 var aim_direction: Vector2 = Vector2.RIGHT
 var attack_direction: Vector2 = Vector2.RIGHT
 var combo_step: int = 0
 var is_attacking: bool = false
+var current_health: int = 100
+var hit_taken_count: int = 0
 var _attack_cooldown_timer: float = 0.0
 var _combo_reset_timer: float = 0.0
 var _attack_buffer_timer: float = 0.0
+var _invulnerability_timer: float = 0.0
+var _hit_flash_timer: float = 0.0
+var _body_base_color: Color = Color.WHITE
+var _spawn_position: Vector2 = Vector2.ZERO
 
+@onready var body_visual: Polygon2D = $Visuals/Body
+@onready var health_bar_fill: Polygon2D = $Visuals/HealthBar/BarFill
 @onready var aim_pivot: Node2D = $Visuals/AimPivot
 @onready var slash_pivot: Node2D = $Visuals/SlashPivot
 @onready var attack_pivot: Node2D = $AttackPivot
 @onready var sword_hitbox: Hitbox = $AttackPivot/SwordHitbox
+@onready var hurtbox: Hurtbox = $Hurtbox
 @onready var attack_animation_player: AnimationPlayer = $AttackAnimationPlayer
 
 
@@ -35,19 +49,30 @@ func _ready() -> void:
 	# Join the "players" group so cameras and enemies can find players without hardcoded paths.
 	if not is_in_group("players"):
 		add_to_group("players")
+	current_health = max_health
+	_body_base_color = body_visual.color
+	_spawn_position = global_position
+	if get_parent() != null:
+		var spawn_marker: Node2D = get_parent().get_node_or_null("PlayerSpawn") as Node2D
+		if spawn_marker != null:
+			_spawn_position = spawn_marker.global_position
+	_update_health_bar()
+	hurtbox.damaged.connect(_on_hurtbox_damaged)
 	attack_animation_player.animation_finished.connect(_on_attack_animation_finished)
 	sword_hitbox.hit_landed.connect(_on_sword_hitbox_hit_landed)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_apply_aim(_read_aim_direction())
 	if _read_attack_input():
 		request_attack()
+	_update_damage_visuals(delta)
 
 
 func _physics_process(delta: float) -> void:
 	_attack_cooldown_timer = maxf(0.0, _attack_cooldown_timer - delta)
 	_attack_buffer_timer = maxf(0.0, _attack_buffer_timer - delta)
+	_invulnerability_timer = maxf(0.0, _invulnerability_timer - delta)
 
 	# Reset the combo cleanly after inactivity instead of waiting indefinitely on Hit 1 or Hit 2.
 	if not is_attacking and combo_step > 0:
@@ -159,6 +184,67 @@ func _on_sword_hitbox_hit_landed(hurtbox: Hurtbox, damage: int, hit_position: Ve
 	var target: Node = hurtbox.get_parent()
 	var is_finisher: bool = combo_step >= COMBO_STEPS.size()
 	EventBus.hit_landed.emit(target, damage, hit_position, is_finisher)
+
+
+func is_invulnerable() -> bool:
+	return _invulnerability_timer > 0.0
+
+
+func _on_hurtbox_damaged(amount: int, knockback: Vector2, _hit_position: Vector2, _attacker: Node) -> void:
+	if amount <= 0 or is_invulnerable():
+		return
+
+	hit_taken_count += 1
+	current_health = maxi(0, current_health - amount)
+	velocity = knockback
+	print("[Player] Took %d damage (HP: %d/%d)" % [amount, current_health, max_health])
+
+	if current_health <= 0:
+		_respawn_at_spawn()
+	else:
+		_invulnerability_timer = invulnerability_duration
+		_trigger_hit_flash()
+		_update_health_bar()
+
+
+func _respawn_at_spawn() -> void:
+	print("[Player] Defeated! Respawning at spawn with %d/%d HP." % [max_health, max_health])
+	cancel_attack()
+	current_health = max_health
+	velocity = Vector2.ZERO
+	global_position = _spawn_position
+	_invulnerability_timer = respawn_invulnerability_duration
+	_hit_flash_timer = 0.0
+	body_visual.color = _body_base_color
+	_update_health_bar()
+
+
+func _trigger_hit_flash() -> void:
+	body_visual.color = hit_flash_color
+	_hit_flash_timer = hit_flash_duration
+
+
+func _update_damage_visuals(delta: float) -> void:
+	if _hit_flash_timer > 0.0:
+		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
+		if _hit_flash_timer <= 0.0:
+			body_visual.color = _body_base_color
+
+	if _invulnerability_timer > 0.0:
+		body_visual.modulate.a = 0.45 if int(Time.get_ticks_msec() / 45.0) % 2 == 0 else 1.0
+	else:
+		body_visual.modulate.a = 1.0
+
+
+func _update_health_bar() -> void:
+	var ratio: float = clampf(float(current_health) / float(max_health), 0.0, 1.0)
+	health_bar_fill.scale.x = ratio
+	if ratio <= 0.25:
+		health_bar_fill.color = Color(0.92, 0.28, 0.28, 1.0)
+	elif ratio <= 0.50:
+		health_bar_fill.color = Color(0.96, 0.74, 0.24, 1.0)
+	else:
+		health_bar_fill.color = Color(0.32, 0.85, 0.48, 1.0)
 
 
 func _is_combo_animation(anim_name: StringName) -> bool:

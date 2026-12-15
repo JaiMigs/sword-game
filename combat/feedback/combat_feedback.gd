@@ -14,6 +14,7 @@ var _saved_time_scale: float = 1.0
 
 func _ready() -> void:
 	EventBus.hit_landed.connect(_on_hit_landed)
+	EventBus.enemy_died.connect(_on_enemy_died)
 
 
 func _process(_delta: float) -> void:
@@ -55,6 +56,11 @@ func _on_hit_landed(_target: Node, _damage: int, hit_position: Vector2, is_finis
 	_spawn_hit_sparks(hit_position, is_finisher)
 
 
+func _on_enemy_died(_enemy: Node, death_position: Vector2) -> void:
+	trigger_hitstop(hitstop_finisher_sec)
+	_spawn_defeat_burst(death_position)
+
+
 func _spawn_hit_sparks(hit_position: Vector2, is_finisher: bool) -> void:
 	if hit_sparks_scene == null:
 		return
@@ -67,3 +73,17 @@ func _spawn_hit_sparks(hit_position: Vector2, is_finisher: bool) -> void:
 	host.add_child(sparks)
 	sparks.global_position = hit_position
 	sparks.call("play_burst", is_finisher)
+
+
+func _spawn_defeat_burst(death_position: Vector2) -> void:
+	if hit_sparks_scene == null:
+		return
+	var host: Node = get_parent()
+	if host == null:
+		return
+	var sparks := hit_sparks_scene.instantiate() as Node2D
+	if sparks == null:
+		return
+	host.add_child(sparks)
+	sparks.global_position = death_position
+	sparks.call("play_defeat_burst")
