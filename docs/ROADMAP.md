@@ -1,7 +1,7 @@
 # Project Bladebound — Development Roadmap
 
 > **Current Phase:** Milestone 1 — Staged Combat Prototype  
-> **Active Stage:** **Stage 4 — First Enemy AI** *(Ready for Approval)*  
+> **Active Stage:** **Stage 5 — Defensive Combat** *(Planned — Awaiting Approval; Stage 4 Complete)*  
 > **Rule:** Never mark a stage `[x] Complete` until all tests and verification checks pass in Godot 4.8.
 
 ---
@@ -32,9 +32,11 @@
 - [x] Step 3.3 — Balanced Sword (*Iron Longsword*) 3-hit directional combo, timeout-based combo reset (no pause system), and input buffering.
 - [x] Step 3.4 — Minimal Stage 3 `EventBus` autoload (`sword_swung`, `hit_landed`) and combat feedback (hit flash, carefully resumable hitstop starting in 40–70ms test range, impact sparks).
 
-### Stage 4 — First Enemy AI *(Next Up — Planning)*
-- [ ] *Forest Stalker* (Skirmisher) enemy with detection, chase, telegraphed 2-hit lunge, recovery window, HP, and death.
-- [ ] Clear visual telegraph + audio cue so attacks are readable and fair.
+### Stage 4 — First Enemy AI *(Verified & Complete)*
+- [x] Step 4.1 — *Forest Stalker* scene (`entities/enemies/`), `IDLE`/`CHASE` player detection via `"players"`, and `NavigationRegion2D`/`NavigationAgent2D` obstacle-avoiding chase around `TestArena` walls & pillars (with `TrainingDummy` preserved on the left side).
+- [x] Step 4.2 — Visual-only telegraphed 2-hit lunge (`TELEGRAPH` → `LUNGE_1` → `LUNGE_2` → `RECOVER`) reusing `Hitbox` (`Layer 5: enemy_hitbox` → `Layer 6: player_hurtbox`, strictly 1 hit per lunge) + `EventBus.enemy_telegraph_started`.
+- [x] Step 4.3 — Player `Hurtbox` (`Layer 6: player_hurtbox`), Player HP (`100 HP`), knockback, hit flash, post-hit invulnerability (`0.22s`, tuned cleanly against the 2-hit lunge spacing), and temporary `PlayerSpawn` reset at `0 HP`.
+- [x] Step 4.4 — *Forest Stalker* `Hurtbox` (`Layer 7: enemy_hurtbox`), HP/knockback/hit flash, `EventBus.enemy_died`, defeat burst, and clean `queue_free()`.
 
 ### Stage 5 — Defensive Combat *(Not Started)*
 - [ ] Directional Dash (`dodge` / `Space`) with *i-frames*, cooldown, and **Dodge-Counter** window.

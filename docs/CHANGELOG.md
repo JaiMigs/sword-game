@@ -4,6 +4,24 @@ All notable project setup, design, implementation, and verified test changes are
 
 ---
 
+## [0.4.0] — Stage 4: First Enemy AI (Verified)
+
+### Added
+- `entities/enemies/forest_stalker.tscn`, `entities/enemies/forest_stalker.gd`, and `entities/enemies/forest_stalker.gd.uid`: first active skirmisher enemy (`CharacterBody2D`, Layer 3 `enemies` / Mask 1 `world`, `"enemies"` group) featuring a 7-state AI FSM (`IDLE`, `CHASE`, `TELEGRAPH`, `LUNGE_1`, `BETWEEN_LUNGES`, `LUNGE_2`, `RECOVER`), `NavigationAgent2D` obstacle-aware pathfinding, Layer 1 `world` line-of-sight attack gating, visual-only windup telegraphs, reusable `Hitbox` (`Layer 5: enemy_hitbox` → `Layer 6: player_hurtbox`, strictly 1 hit per lunge: `12` / `16` damage, `140` / `190` knockback), reusable `Hurtbox` (`Layer 7: enemy_hurtbox`), `80 HP` with in-world red HP bar, knockback recoil, `0.08s` white hit flash preserving telegraph colors, deferred collision shutdown, and clean `queue_free()` on defeat.
+
+### Changed
+- `scenes/test_arena/test_arena.tscn`: added `ArenaNavigation` (`NavigationRegion2D` with a T-junction-free `NavigationPolygon` clearing arena walls and both pillars by `12px`), repositioned `TrainingDummy` to `(-144, 40)`, and instanced `ForestStalker` at `(312, -96)`.
+- `entities/player/player.tscn` and `entities/player/player.gd`: attached reusable `Hurtbox` (`Layer 6: player_hurtbox`), added `100 HP`, green/amber/red in-world `HealthBar`, knockback recoil, `0.10s` coral-red hit flash, post-hit invulnerability (`0.22s` tuned below *Forest Stalker*'s `0.24s` inter-lunge coil with alpha flicker), and temporary `0 HP` respawn at `PlayerSpawn` (`(0, 72)`) with `cancel_attack()` and `0.50s` spawn grace.
+- `combat/event_bus.gd`: added Stage 4 signals `enemy_telegraph_started` and `enemy_died`.
+- `combat/feedback/combat_feedback.gd` and `combat/feedback/hit_sparks.gd`: wired `EventBus.enemy_died` to finisher-weight hitstop and a 24-particle crimson self-freeing defeat burst (`play_defeat_burst()`).
+- `docs/DECISIONS.md`: logged `DEC-012` (dual arena layout, visual-only Stage 4 telegraphs, `NavigationRegion2D` + `NavigationAgent2D` pathfinding) and `DEC-013` (`0.22s` player post-hit invulnerability vs. 2-hit lunge spacing).
+
+### Verified
+- All Godot 4.8 headless real-physics verification suites passed across Steps 4.1–4.4 with `0 errors` and `0 warnings` (pillar navigation, line-of-sight gating, single-hit lunge deduplication, live 2-hit lunge vs. `0.22s` i-frames, HP bar color thresholds, attack-cancel respawn, 3-hit combo kill, `EventBus.enemy_died`, defeat burst, clean `queue_free()`, and zero physics-flush errors).
+- Manual playtesting in Godot 4.8 (`Godot_v4.8-stable_win64_console.exe`) passed across all 4 Stage 4 steps.
+
+---
+
 ## [0.3.0] — Stage 3: Basic Sword Combat & Training Dummy (Verified)
 
 ### Added
