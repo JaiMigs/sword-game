@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://entities/player/player.gd" id="1_player_script"]
 [ext_resource type="Script" path="res://combat/components/hitbox.gd" id="2_hitbox_script"]
@@ -13,6 +13,9 @@ radius = 9.0
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_sword_hitbox"]
 radius = 11.0
 height = 46.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_shadow_dash_hitbox"]
+radius = 16.0
 
 [sub_resource type="Animation" id="Animation_reset"]
 length = 0.001
@@ -462,6 +465,17 @@ script = ExtResource("2_hitbox_script")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/SwordHitbox"]
 position = Vector2(21, 0)
 shape = SubResource("CapsuleShape2D_sword_hitbox")
+disabled = true
+
+[node name="ShadowDashHitbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 64
+monitorable = false
+script = ExtResource("2_hitbox_script")
+is_ability_attack = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ShadowDashHitbox"]
+shape = SubResource("CircleShape2D_shadow_dash_hitbox")
 disabled = true
 
 [node name="AttackAnimationPlayer" type="AnimationPlayer" parent="."]

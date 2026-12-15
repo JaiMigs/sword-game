@@ -1,0 +1,37 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://combat/abilities/shadow_echo.gd" id="1_shadow_echo_script"]
+[ext_resource type="Script" path="res://combat/components/hitbox.gd" id="2_hitbox_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_echo"]
+size = Vector2(96, 40)
+
+[node name="ShadowEcho" type="Node2D"]
+script = ExtResource("1_shadow_echo_script")
+
+[node name="Visuals" type="Node2D" parent="."]
+
+[node name="PhantomSilhouette" type="Polygon2D" parent="Visuals"]
+color = Color(0.62, 0.36, 1, 0.72)
+polygon = PackedVector2Array(0, -10, 7, -3, 6, 6, -6, 6, -7, -3)
+
+[node name="CorridorTelegraph" type="Polygon2D" parent="Visuals"]
+color = Color(0.76, 0.48, 1, 0.42)
+polygon = PackedVector2Array(4, -3, 96, -2, 100, 0, 96, 2, 4, 3)
+
+[node name="SlashWave" type="Polygon2D" parent="Visuals"]
+visible = false
+color = Color(0.88, 0.68, 1, 0.94)
+polygon = PackedVector2Array(4, -14, 72, -18, 102, 0, 72, 18, 4, 14, 18, 0)
+
+[node name="EchoHitbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 64
+monitorable = false
+script = ExtResource("2_hitbox_script")
+is_ability_attack = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EchoHitbox"]
+position = Vector2(52, 0)
+shape = SubResource("RectangleShape2D_echo")
+disabled = true

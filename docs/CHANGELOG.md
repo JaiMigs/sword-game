@@ -4,6 +4,28 @@ All notable project setup, design, implementation, and verified test changes are
 
 ---
 
+## [0.6.0] — Stage 6: Spirit Energy, Break & First Ability (Verified)
+
+### Added
+- `scenes/ui/combat_hud.tscn`, `scenes/ui/combat_hud.gd`, and `scenes/ui/combat_hud.gd.uid`: decoupled `CanvasLayer` combat HUD (`mouse_filter = 2`, sized for `640×360` integer scaling) displaying player HP (green/amber/red thresholds), cyan Spirit Energy gauge (`0–100`), active `FLOW · DODGE` / `FLOW · PARRY` indicator, and `[Q] Shadow Dash` Slot 1 readout (`20 SP` ready, violet `20 SP · ECHO` in Flow, and live `3.5s` cooldown countdown).
+- `combat/abilities/shadow_echo.tscn`, `combat/abilities/shadow_echo.gd`, and `combat/abilities/shadow_echo.gd.uid`: standalone delayed phantom slash sub-scene spawned along Flow-empowered *Shadow Dash* corridors (raycast-clamped against Layer 1 `world` walls, `0.28s` telegraph shimmer, `14` base / `19` Marked dmg + `12` Break, finisher hitstop/sparks, clean fade + `queue_free()`).
+- `combat/event_bus.gd`: added Stage 6 signal contracts `player_health_changed`, `player_spirit_changed`, `enemy_broken`, `ability_used`, and `ability_cooldowns_reset`.
+- `entities/player/player.gd` and `entities/player/player.tscn`: added Spirit Energy gauge (`0–100`, `+6` basic hit / `+12` finisher or Flow Counter-Strike / `+15` Dodge-Counter / `+25` Perfect Parry, resets on respawn), Break damage values (`12`/`15`/`25` sword combo with `1.4×` Flow Counter multiplier, `20` Dodge-Counter, `50` Perfect Parry), and first active ability **Shadow Dash (`ability_1` / `Q`)** (`20 SP`, `3.5s` cooldown, cursor-aimed `540 px/s` × `0.20s` pierce via `ShadowDashHitbox`, pierce-only invulnerability separate from Dodge-Counter, `18` dmg / `15` Break / `5.0s` `Marked` setup, zero Spirit refund on ability hits, Flow-empowered *Shadow Echo*, and respawn cooldown reset).
+- `entities/enemies/forest_stalker.tscn` and `entities/enemies/forest_stalker.gd`: added amber `Visuals/BreakBar` (`max_break = 100.0`, `3.5s` decay delay, `12.0/s` decay), `State.BROKEN` (`2.8s` stun, tremor visual, `1.35×` amplified damage taken, `EventBus.enemy_broken`, deferred `LungeHitbox` disable), and **`Marked`** status (`Visuals/MarkIndicator` pulsing violet diamond, `apply_mark()`, `consume_mark_multiplier()` granting `+35%` next-ability damage).
+
+### Changed
+- `combat/components/hitbox.gd`: added optional `@export var break_damage: float = 0.0`, optional trailing `new_break_damage` on `configure_attack(...)`, and `@export var is_ability_attack: bool = false` so ability hitboxes cleanly apply duck-typed `apply_break_damage()` and `consume_mark_multiplier()` without modifying existing `Hurtbox` or `TrainingDummy` behavior.
+- `combat/feedback/combat_feedback.gd` and `combat/feedback/hit_sparks.gd`: added Break shatter response (`85ms` hitstop + 28-particle amber `play_break_shatter_burst()`) on `EventBus.enemy_broken` and 16-particle violet `play_shadow_dash_burst()` on `EventBus.ability_used` (`&"shadow_dash"`).
+- `scenes/test_arena/test_arena.tscn`: instanced `CombatHud`.
+- `docs/DECISIONS.md` and `docs/ROADMAP.md`: logged `DEC-016`, `DEC-017`, and `DEC-018` and completed Stage 6 Steps 6.1–6.4.
+
+### Verified
+- Godot 4.8 headless clean boot (`--headless --quit`) passed with `0 errors` and `0 warnings`.
+- Headless real-physics verification suites passed across Stage 6 Steps 6.1–6.4 (including live `LUNGE_1` Dodge-Counter -> `LUNGE_2` Perfect Parry -> Flow *Shadow Dash* -> `0.28s` *Shadow Echo* `+35%` Marked payoff -> `Hit 1` Break shatter -> amplified `1.35×` combo kill and clean `queue_free()`) plus Stage 4–5 regressions.
+- Manual playtesting in Godot 4.8 (`Godot_v4.8-stable_win64_console.exe`) passed across Steps 6.1, 6.2, and 6.3.
+
+---
+
 ## [0.5.0] — Stage 5: Defensive Combat (Verified)
 
 ### Added

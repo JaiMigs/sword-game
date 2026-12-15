@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="1_player_scene"]
 [ext_resource type="PackedScene" path="res://scenes/camera/player_camera.tscn" id="2_player_camera_scene"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://combat/feedback/combat_feedback.tscn" id="4_combat_feedback_scene"]
 [ext_resource type="PackedScene" path="res://entities/enemies/forest_stalker.tscn" id="5_forest_stalker_scene"]
 [ext_resource type="Script" path="res://scenes/test_arena/test_arena.gd" id="6_test_arena_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/combat_hud.tscn" id="7_combat_hud_scene"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(896, 16)
@@ -129,3 +130,5 @@ limit_right = 480
 limit_bottom = 288
 
 [node name="CombatFeedback" parent="." instance=ExtResource("4_combat_feedback_scene")]
+
+[node name="CombatHud" parent="." instance=ExtResource("7_combat_hud_scene")]

@@ -1,7 +1,7 @@
 # Project Bladebound — Development Roadmap
 
 > **Current Phase:** Milestone 1 — Staged Combat Prototype  
-> **Active Stage:** **Stage 6 — Spirit Energy, Break & First Ability** *(Planned — Awaiting Stage 5 PR Merge & Approval; Stage 5 Complete)*  
+> **Active Stage:** **Stage 7A — Weapon System & Greatsword** *(Next Up — Stage 6 Verified & Complete)*  
 > **Rule:** Never mark a stage `[x] Complete` until all tests and verification checks pass in Godot 4.8.
 
 ---
@@ -44,11 +44,11 @@
 - [x] Step 5.3 — **Perfect Parry** (`parry` / `RMB`) ~`200ms` guard stance, ~`300ms` whiff recovery penalty, clash hitstop + gold sparks, *Forest Stalker* `STAGGERED` punish window (`~0.90s`), `EventBus.perfect_parry_triggered`, and `1.2s` Flow Window.
 - [x] Step 5.4 — Stage 5 signal & defensive combat sparring verification pass (ready for Stage 6 Spirit Energy & Break hookup).
 
-### Stage 6 — Spirit Energy, Break & First Ability *(Not Started)*
-- [ ] **Spirit Energy gauge (`0–100`)** wired cleanly to Stage 3/5 attack, Parry, and Dodge-Counter signals.
-- [ ] Enemy **Stagger/Break meter** triggering **BROKEN** stun (~2.5–3s) at 100%.
-- [ ] First active ability (*Shadow Dash*, `ability_1` / `Q`) with energy cost, cooldown, **Marked** setup, and Dodge-Counter echo.
-- [ ] Minimal combat HUD (HP, Spirit Energy, Slot 1 cooldown, Enemy HP & Break bar).
+### Stage 6 — Spirit Energy, Break & First Ability *(Verified & Complete)*
+- [x] Step 6.1 — **Spirit Energy gauge (`0–100`)** wired cleanly to Stage 3/5 attack, Parry, and Dodge-Counter signals (`+6`/`+12`/`+15`/`+25`) + minimal corner HUD (`scenes/ui/combat_hud.tscn` via `EventBus`).
+- [x] Step 6.2 — Enemy **Stagger/Break meter** beneath HP triggering **BROKEN** stun (~2.5–3s with amplified damage taken) at 100%.
+- [x] Step 6.3 — First active ability (**Shadow Dash**, `ability_1` / `Q`) spending Spirit Energy (`20 SP`) with cooldown, **Marked** setup, and Flow-empowered slashing echo.
+- [x] Step 6.4 — Stage 6 integration & sparring verification pass + PR #3.
 
 ### Stage 7A — Weapon System & Greatsword *(Not Started)*
 - [ ] Data-driven `WeaponData` Godot `Resource` definitions (`balanced_sword.tres`, `greatsword.tres`).
